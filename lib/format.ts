@@ -1,0 +1,30 @@
+// Locale-aware formatting. Western digits in both languages (decision 15 Dec).
+
+export function intlLocale(locale: string): string {
+  return locale === "ar" ? "ar-AE-u-nu-latn" : "en-GB";
+}
+
+/** "2026-12-15" → "15 Dec 2026" / "15 ديسمبر 2026". */
+export function formatDay(day: string, locale: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  if (!y || !m || !d) return day;
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
+
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  // Arabic letters join into a (fake) word, so use only the first letter.
+  if (ARABIC_SCRIPT.test(name)) return parts[0]?.[0] ?? "";
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+}

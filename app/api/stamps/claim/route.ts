@@ -1,0 +1,103 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { mapStampView, STAMP_VIEW_SELECT } from "@/lib/data/mappers";
+import { claimStamp, type ClaimError } from "@/lib/stamps/claim-service";
+import { supabaseClaimRepo } from "@/lib/stamps/supabase-claim-repo";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+const bodySchema = z
+  .object({
+    payload: z.string().trim().min(1).max(300).optional(),
+    code: z.string().trim().min(1).max(40).optional(),
+    scannedAt: z.number().int().positive().optional(),
+    clientId: z.uuid().optional(),
+  })
+  .refine((b) => Boolean(b.payload) !== Boolean(b.code), {
+    message: "Send exactly one of payload or code",
+  });
+
+const STATUS: Record<ClaimError, number> = {
+  invalid_code: 400,
+  unknown_host: 404,
+  own_stamp: 403,
+  rate_limited: 429,
+  offline_limit: 429,
+  expired: 422,
+  not_yet_valid: 422,
+  future_scan: 422,
+  too_old: 422,
+};
+
+export async function POST(request: Request) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json(
+      { ok: false, error: "no_session" },
+      { status: 401 },
+    );
+  }
+
+  let json: unknown;
+  try {
+    json = await request.json();
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "invalid_code" },
+      { status: 400 },
+    );
+  }
+  const parsed = bodySchema.safeParse(json);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { ok: false, error: "invalid_code" },
+      { status: 400 },
+    );
+  }
+
+  const admin = createAdminClient();
+  const body = parsed.data;
+  const result = await claimStamp(
+    supabaseClaimRepo(admin),
+    user.id,
+    body.payload
+      ? { kind: "payload", payload: body.payload, scannedAtMs: body.scannedAt }
+      : { kind: "manual", code: body.code ?? "" },
+    Date.now(),
+  );
+
+  if (!result.ok) {
+    return NextResponse.json(result, { status: STATUS[result.error] });
+  }
+
+  const [{ data: row }, { count: totalStamps }, { data: profile }] =
+    await Promise.all([
+      admin
+        .from("stamps")
+        .select(STAMP_VIEW_SELECT)
+        .eq("id", result.stamp.id)
+        .single(),
+      admin
+        .from("stamps")
+        .select("id", { count: "exact", head: true })
+        .eq("visitor_id", user.id),
+      admin
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .maybeSingle(),
+    ]);
+  const stamp = mapStampView(row);
+
+  return NextResponse.json({
+    ok: true,
+    duplicate: result.duplicate,
+    isFirst: !result.duplicate && totalStamps === 1,
+    needsName: !profile?.display_name,
+    stamp,
+    newlyEarned: result.newlyEarned,
+  });
+}

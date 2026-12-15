@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import createIntlMiddleware from "next-intl/middleware";
-import type { NextRequest, NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { safeReturnTo } from "@/lib/auth/return-to";
 import { routing } from "@/i18n/routing";
 
 const handleI18nRouting = createIntlMiddleware(routing);
@@ -56,6 +57,37 @@ async function refreshSupabaseSession(request: NextRequest) {
   return { hasSession: Boolean(session), pendingCookies, pendingHeaders };
 }
 
+const LOCALE_RE = /^\/(en|ar)(?=\/|$)/;
+
+/**
+ * Protected areas need a session. This only checks that one exists (cheap, no
+ * DB call); host/admin layouts then verify the ROLE with getUser() + profiles.
+ */
+function protectedRedirect(
+  request: NextRequest,
+  hasSession: boolean,
+): NextResponse | null {
+  if (hasSession) return null;
+  const { pathname, search } = request.nextUrl;
+  const match = LOCALE_RE.exec(pathname);
+  if (!match) return null; // next-intl adds the locale first; we check on that request
+  const locale = match[1];
+  const rest = pathname.slice(match[0].length) || "/";
+
+  if (rest.startsWith("/host") && !rest.startsWith("/host/pair/")) {
+    return NextResponse.redirect(new URL(`/${locale}`, request.url));
+  }
+  if (rest.startsWith("/admin") && rest !== "/admin/login") {
+    const url = new URL(`/${locale}/admin/login`, request.url);
+    url.searchParams.set(
+      "returnTo",
+      safeReturnTo(pathname + search, `/${locale}/admin`),
+    );
+    return NextResponse.redirect(url);
+  }
+  return null;
+}
+
 export async function proxy(request: NextRequest) {
   let refreshed: Awaited<ReturnType<typeof refreshSupabaseSession>> | null =
     null;
@@ -63,7 +95,9 @@ export async function proxy(request: NextRequest) {
     refreshed = await refreshSupabaseSession(request);
   }
 
-  const response = handleI18nRouting(request);
+  const response =
+    protectedRedirect(request, refreshed?.hasSession ?? false) ??
+    handleI18nRouting(request);
 
   if (refreshed) {
     for (const { name, value, options } of refreshed.pendingCookies) {

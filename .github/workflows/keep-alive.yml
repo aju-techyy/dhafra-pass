@@ -1,0 +1,15 @@
+name: Supabase Keep-Alive
+# Pings the app's /api/heartbeat, which writes one row to the database so the
+# free Supabase project isn't paused (BUILD_SPEC §13).
+# Set the repository variable APP_URL (Settings → Secrets and variables →
+# Actions → Variables), e.g. https://dhafra-pass.vercel.app
+on:
+  schedule:
+    - cron: "0 6 * * 1,4" # Mon + Thu, 06:00 UTC
+  workflow_dispatch: # manual "Run workflow" button for testing
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping database via API route
+        run: curl -sf "${{ vars.APP_URL }}/api/heartbeat"

@@ -1,5 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Load .env.local so tests can reach Supabase (secret key stays local).
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // no .env.local (e.g. CI); tests that need Supabase will skip
+}
+
 const PORT = Number(process.env.PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 

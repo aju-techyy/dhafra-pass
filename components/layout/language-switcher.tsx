@@ -1,6 +1,5 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,19 +10,15 @@ export function LanguageSwitcher() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
-  const params = useParams();
   const [isPending, startTransition] = useTransition();
 
   const next = locale === "ar" ? "en" : "ar";
 
   function switchLocale() {
+    // Keep the current page and its query string (e.g. ?h=<host>) in the new language.
+    const href = `${pathname}${window.location.search}`;
     startTransition(() => {
-      // Keep the current route (and its dynamic params) in the new language.
-      router.replace(
-        // @ts-expect-error -- pathname + params always form a valid route here
-        { pathname, params },
-        { locale: next },
-      );
+      router.replace(href, { locale: next });
     });
   }
 

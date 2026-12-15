@@ -1,0 +1,37 @@
+"use server";
+
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+
+const nameSchema = z
+  .string()
+  .transform((s) =>
+    s
+      .normalize("NFC")
+      .replace(/[\u0000-\u001f\u007f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  )
+  .pipe(z.string().min(1).max(40));
+
+export type SetNameResult =
+  { ok: true } | { ok: false; error: "invalid_name" | "no_session" | "failed" };
+
+/** Sets the signed-in user's display name (RLS: own row, display_name column only). */
+export async function setDisplayName(raw: unknown): Promise<SetNameResult> {
+  const parsed = nameSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid_name" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "no_session" };
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ display_name: parsed.data })
+    .eq("id", user.id);
+  if (error) return { ok: false, error: "failed" };
+  return { ok: true };
+}
