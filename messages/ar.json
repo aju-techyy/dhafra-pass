@@ -1,0 +1,22 @@
+{
+  "app": {
+    "name": "دفتر الظفرة",
+    "nameAlt": "Dhafra Pass"
+  },
+  "language": {
+    "label": "اللغة",
+    "switchTo": "English",
+    "switchToAria": "التبديل إلى الإنجليزية"
+  },
+  "home": {
+    "title": "أهلًا بك في الظفرة"
+  },
+  "errors": {
+    "notFoundTitle": "لم نجد هذه الصفحة",
+    "notFoundBody": "قد يكون الرابط قديمًا أو غير صحيح.",
+    "goHome": "العودة إلى البداية",
+    "errorTitle": "حدث خطأ ما",
+    "errorBody": "حاول مرة أخرى. إذا تكرر الخطأ، أعد تحميل الصفحة.",
+    "tryAgain": "حاول مرة أخرى"
+  }
+}

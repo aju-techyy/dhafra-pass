@@ -1,0 +1,25 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = Number(process.env.PORT ?? 3100);
+const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
+
+export default defineConfig({
+  testDir: "./tests/e2e",
+  fullyParallel: false,
+  retries: 0,
+  reporter: "list",
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+  },
+  projects: [{ name: "mobile-chrome", use: { ...devices["Pixel 7"] } }],
+  // Against a deployed URL (E2E_BASE_URL) no local server is started.
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: `npm run build && npm run start -- --port ${PORT}`,
+        url: `http://localhost:${PORT}/en`,
+        reuseExistingServer: true,
+        timeout: 300_000,
+      },
+});
