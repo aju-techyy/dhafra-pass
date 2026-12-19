@@ -8,6 +8,7 @@ export async function keepSessionCookie(): Promise<void> {
   try {
     await fetch("/api/auth/keep-cookie", {
       method: "POST",
+      keepalive: true, // finishes even if the page changes meanwhile
       signal: AbortSignal.timeout(4_000),
     });
   } catch {

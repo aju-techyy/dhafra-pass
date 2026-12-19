@@ -42,7 +42,27 @@ export async function keepPagesOffline(paths: string[]): Promise<boolean> {
       return true;
     }),
   );
+  await keepUsedFonts(files);
   return results.every(Boolean);
+}
+
+/** Fonts are named in the styles, not in the page: keep the ones in use here. */
+async function keepUsedFonts(files: Cache): Promise<void> {
+  const fonts = performance
+    .getEntriesByType("resource")
+    .map((r) => new URL(r.name))
+    .filter(
+      (u) =>
+        u.origin === window.location.origin &&
+        /^\/_next\/static\/.*\.woff2$/.test(u.pathname),
+    );
+  await Promise.all(
+    fonts.map(async ({ href }) => {
+      if (await files.match(href)) return;
+      const file = await fetch(href).catch(() => null);
+      if (file?.ok) await files.put(href, file);
+    }),
+  );
 }
 
 /** Pages show personal data: forget them when this phone changes account. */

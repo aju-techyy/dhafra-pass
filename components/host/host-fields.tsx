@@ -95,6 +95,7 @@ export function HostFields({
           name="townId"
           defaultValue={initial?.townId ?? ""}
           aria-invalid={error("townId") ? true : undefined}
+          aria-describedby={error("townId") ? `${townId}-note` : undefined}
           className={selectClass}
         >
           <option value="" disabled>
@@ -107,7 +108,9 @@ export function HostFields({
           ))}
         </select>
         {error("townId") && (
-          <p className="text-sm text-destructive">{error("townId")}</p>
+          <p id={`${townId}-note`} className="text-sm text-destructive">
+            {error("townId")}
+          </p>
         )}
       </div>
 

@@ -11,8 +11,21 @@ import {
 } from "@/components/host/host-fields";
 import { useRouter } from "@/i18n/navigation";
 import { saveHost, type HostFormState } from "@/lib/actions/admin-hosts";
+import { attempt } from "@/lib/attempt";
 import type { HostFormData } from "@/lib/data/admin";
 import type { FormOptions } from "@/lib/data/form-options";
+import { useFocusInvalid } from "@/lib/use-focus-invalid";
+
+/** Without signal the form stays as it is, instead of an error page. */
+async function save(
+  prev: HostFormState,
+  form: FormData,
+): Promise<HostFormState> {
+  const result = await attempt(() => saveHost(prev, form));
+  return "error" in result
+    ? { ok: false, errors: { form: "generic" } }
+    : result;
+}
 
 export function HostForm({
   initial,
@@ -24,10 +37,11 @@ export function HostForm({
   const t = useTranslations("admin.form");
   const router = useRouter();
   const [state, action, pending] = useActionState<HostFormState, FormData>(
-    saveHost,
+    save,
     { ok: false },
   );
   const error = useHostFieldErrors(state.errors);
+  const form = useFocusInvalid(state.errors);
 
   useEffect(() => {
     if (state.ok && state.savedAt) {
@@ -39,6 +53,7 @@ export function HostForm({
 
   return (
     <form
+      ref={form}
       onSubmit={(ev) => {
         ev.preventDefault();
         const data = new FormData(ev.currentTarget);

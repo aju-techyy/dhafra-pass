@@ -58,7 +58,7 @@ export default async function AdminConsoleLayout({
               <Link
                 href={href}
                 prefetch={false}
-                className="inline-flex min-h-touch items-center px-3 text-sm font-medium whitespace-nowrap"
+                className="inline-flex min-h-touch min-w-touch items-center justify-center px-3 text-sm font-medium whitespace-nowrap"
               >
                 {label}
               </Link>

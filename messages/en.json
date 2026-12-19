@@ -5,8 +5,7 @@
   },
   "language": {
     "label": "Language",
-    "switchTo": "العربية",
-    "switchToAria": "Switch to Arabic"
+    "switchTo": "العربية"
   },
   "common": {
     "sample": "Sample",
@@ -21,7 +20,9 @@
     "signOut": "Sign out",
     "offline": "You're offline",
     "tryAgain": "Try again",
-    "aed": "AED {amount}"
+    "aed": "AED {amount}",
+    "install": "Add to my phone",
+    "failed": "That didn't work. Check your signal and try again."
   },
   "home": {
     "title": "Welcome to Al Dhafra",
@@ -102,7 +103,7 @@
     "manualPlaceholder": "abcde 23456 123456",
     "manualSubmit": "Collect",
     "manualInvalid": "Check the code: 10 letters and numbers, then 6 digits.",
-    "notOurs": "That QR isn't a Dhafra Pass stamp code.",
+    "notOurs": "That QR isn't a stamp. Ask the host to tap Show my stamp.",
     "insecure": "The camera needs a secure connection (https). Type the code below."
   },
   "claim": {
@@ -123,9 +124,9 @@
       "expired": "This code has changed. Ask the host to show it again and scan the new one.",
       "not_yet_valid": "Your phone's clock looks wrong. Set it to automatic and try again.",
       "future_scan": "Your phone's clock looks wrong. Set it to automatic and try again.",
-      "too_old": "This scan is too old to count.",
+      "too_old": "This scan is more than a day old, so it can't count. Ask the host to show their stamp again.",
       "invalid_code": "That code didn't work. Scan it again.",
-      "unknown_host": "This host isn't taking stamps right now.",
+      "unknown_host": "This host isn't taking stamps right now. Meet another host and scan their stamp.",
       "own_stamp": "This is your own stamp. Visitors collect it from you.",
       "rate_limited": "Too many tries. Wait a few minutes and try again.",
       "offline_limit": "Too many stamps synced later today. Collect the next one while online.",
@@ -149,9 +150,9 @@
     "met": "People you've met",
     "notMet": "Not met yet",
     "offerings": "What they offer",
-    "offeringsOf": "What {name} offers",
+    "offeringsOf": "What they offer: {name}",
     "ask": "Ask a question",
-    "askName": "Ask {name} a question"
+    "askName": "Ask a question: {name}"
   },
   "host": {
     "fromTown": "{town}",
@@ -164,7 +165,7 @@
     "listen": "Listen",
     "notFound": "We couldn't find this host.",
     "rewards": "Rewards",
-    "rewardProgress": "{current} of {required} stamps · one a day",
+    "rewardProgress": "{current} of {required, plural, =1 {# stamp} other {# stamps}} · one a day",
     "rewardReady": "It's yours! Show your code.",
     "showCode": "Show my code",
     "offerings": "What you'll find here",
@@ -176,7 +177,8 @@
     "bookItem": "Request a booking: {item}",
     "heard": "Heard",
     "readText": "Read the story",
-    "inEnglishTranslated": "In English (translated)"
+    "inEnglishTranslated": "In English (translated)",
+    "audioError": "This recording couldn't play. Reload the page and try again."
   },
   "hostApp": {
     "showStamp": "Show my stamp",
@@ -200,7 +202,8 @@
     "myPage": "My page",
     "more": "More",
     "needsSignal": "Needs signal",
-    "messages": "Messages"
+    "messages": "Messages",
+    "qrLabel": "QR code of {name}'s stamp"
   },
   "pair": {
     "title": "Pair this phone",
@@ -469,7 +472,9 @@
     "scannedAt": "Scanned at {time}",
     "savedTitle": "Saved on your phone!",
     "savedBody": "No signal right now. Your stamp lands in your passport as soon as you're back online.",
-    "notAdded": "Scan from {time} wasn't added."
+    "notAdded": "Scan from {time} wasn't added.",
+    "pageNeedsSignal": "This page needs signal. It opens by itself when you're back online.",
+    "openPassport": "Open my passport"
   },
   "me": {
     "title": "You",
@@ -558,7 +563,8 @@
   "myCode": {
     "title": "My code",
     "hint": "Earned a reward? Let your host scan this.",
-    "done": "Done"
+    "done": "Done",
+    "qrLabel": "QR code with your visitor code"
   },
   "visitorScan": {
     "title": "Scan visitor",
@@ -573,7 +579,7 @@
     "greeting": "Say hello to {name}!",
     "noName": "your visitor",
     "redeem": "Rewards they've earned",
-    "stampsOf": "{current} of {required} stamps",
+    "stampsOf": "{current} of {required, plural, =1 {# stamp} other {# stamps}}",
     "rewardFor": "for {name}",
     "confirm": "Confirm",
     "rewardDone": "{reward}: enjoy!",
@@ -582,8 +588,8 @@
     "done": "Done",
     "errors": {
       "invalid_code": "That isn't a visitor code. Ask them to tap Me, then Show my code.",
-      "unknown_visitor": "This passport doesn't exist any more.",
-      "not_visitor": "This is a host's phone, not a visitor's passport.",
+      "unknown_visitor": "This passport doesn't exist any more. Ask them to open Dhafra Pass again and show their code.",
+      "not_visitor": "This is a host's phone. Ask for the code on a visitor's passport.",
       "not_approved": "You can do this once an organiser approves you.",
       "rate_limited": "That was a lot at once. Wait a few minutes and try again.",
       "not_ready": "This reward isn't ready yet, or was already used.",
@@ -784,7 +790,9 @@
     "openTab": "Open my passport",
     "seeBoard": "See the live board",
     "awayTitle": "This host is away right now",
-    "awayDiscover": "See who else you can meet"
+    "awayDiscover": "See who else you can meet",
+    "openQrLabel": "QR code that opens Dhafra Pass on your phone",
+    "retrying": "No connection. Getting the code again…"
   },
   "impact": {
     "title": "Al Dhafra, face to face",

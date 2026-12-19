@@ -187,7 +187,9 @@ test("a visitor follows a host and finds them under their people", async ({
   const person = page.getByTestId("following-list").getByTestId("person");
   await expect(person).toContainText(host.name);
   await expect(person).toContainText("Not met yet");
-  await person.getByRole("link", { name: `What ${host.name} offers` }).click();
+  await person
+    .getByRole("link", { name: `What they offer: ${host.name}` })
+    .click();
   await expect(page).toHaveURL(/#offerings$/);
   await expect(page.getByTestId("offering")).toContainText("Test bread class");
 

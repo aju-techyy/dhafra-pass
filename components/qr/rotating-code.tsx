@@ -19,7 +19,6 @@ import {
   loadHostSecret,
   saveHostSecret,
 } from "@/lib/offline/host-secret-store";
-import { createClient } from "@/lib/supabase/client";
 import { QrSvg } from "./qr-svg";
 
 type Code = { step: number; url: string; digits: string };
@@ -52,7 +51,7 @@ export function RotatingCode({
   const [insecure, setInsecure] = useState(false);
 
   // 1. Secret: start from the copy on this phone so the code shows at once, with
-  // or without signal, then check it against the server (RLS: managers only).
+  // or without signal, then check it against the server (only for phones that manage this host).
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -64,16 +63,18 @@ export function RotatingCode({
       if (cancelled) return;
       if (cached?.secret) setSecret(cached.secret);
       try {
-        const { data, error } = await createClient()
-          .from("host_secrets")
-          .select("secret")
-          .eq("host_id", hostId)
-          .single();
-        if (error || !data?.secret) throw new Error("no secret");
-        await saveHostSecret({ hostId, shortId, secret: data.secret }).catch(
+        // Without signal this fails, and the copy on this phone is used.
+        const res = await fetch(`/api/host/secret?h=${hostId}`, {
+          cache: "no-store",
+        });
+        const body = (await res.json()) as { secret?: unknown };
+        if (!res.ok || typeof body.secret !== "string")
+          throw new Error("no secret");
+        const { secret: fresh } = body as { secret: string };
+        if (!cancelled) setSecret(fresh);
+        await saveHostSecret({ hostId, shortId, secret: fresh }).catch(
           () => undefined,
         );
-        if (!cancelled) setSecret(data.secret);
       } catch {
         if (!cancelled && !cached?.secret) setFailed(true);
       }
@@ -200,12 +201,12 @@ export function RotatingCode({
           >
             <QrSvg
               value={code.url}
-              label={t("scanToCollect")}
+              label={t("qrLabel", { name: pick(name, locale) })}
               className="w-full rounded-2xl"
             />
           </div>
 
-          <div className="flex items-center gap-3" aria-live="off">
+          <div className="flex items-center gap-3" role="timer">
             <svg
               viewBox="0 0 100 100"
               className="size-12 -rotate-90"

@@ -27,6 +27,8 @@ Built by team **2Stacked** for the Tatweer Hackathon, Edition 2 (Track 2: Commun
 
 **Without signal:** the host's stamp screen opens and keeps rotating offline. A visitor's scan is saved on their phone, shown as "Waiting to sync", and added when the phone is back online (within 24 hours, at most 5 a day, marked "Synced later").
 
+**No signal and no kept page:** pages that need signal (messages, discover, ...) show "You're offline" with what this phone can still open, and open by themselves when the connection is back. The app can be installed: Chrome and Edge show **Add to my phone** on the Me page and the host home; on an iPhone use Share → Add to Home Screen.
+
 ## Stack
 
 Next.js 16 (App Router, TypeScript strict) · Tailwind CSS v4 (design tokens in `app/globals.css`) · shadcn/ui (Radix) · next-intl (English + Arabic, RTL) · Supabase (Postgres, Auth, Storage, RLS) · zod · Serwist (service worker) · Vitest · Playwright · Vercel (Mumbai `bom1`).
@@ -116,6 +118,8 @@ With `TRANSLATE_API_KEY` set (a Google Cloud key with the Cloud Translation API 
 - The board reads one database function that returns totals only; the browser key still can't read stamps. The live message is empty, so a fake one can't put anything on the board.
 - Uploaded photos and recordings are checked by their content, and recordings play only through short-lived signed links.
 - A sign-in link never replaces the passport on a phone that didn't ask for it.
+- Every address sends the same security headers (`next.config.ts`), checked by a browser test: no framing, camera and microphone for this site only, no location.
+- A host's key is given only to a signed-in phone that manages that host (`/api/host/secret`), checked by server code and again by row-level security.
 - Stamp codes: HMAC-SHA256 per host, 30 s steps, accepted window −2/+1 steps; one stamp per visitor per host per day (Asia/Dubai); 20 claims / 10 min rate limit.
 
 ## Keep-alive

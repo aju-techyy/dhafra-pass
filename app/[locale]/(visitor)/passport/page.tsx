@@ -143,7 +143,7 @@ export default async function PassportPage({
           />
           <ul className="flex flex-col gap-3">
             {almost.map((c) => (
-              <CollectionCard key={c.slug} collection={c} />
+              <CollectionCard key={c.slug} collection={c} heading="h3" />
             ))}
           </ul>
         </section>
@@ -264,7 +264,7 @@ function SectionHeading({
       </h2>
       <Link
         href={href}
-        className="inline-flex min-h-touch items-center text-sm font-medium underline underline-offset-4"
+        className="inline-flex min-h-touch min-w-touch items-center justify-end text-sm font-medium underline underline-offset-4"
       >
         {link}
       </Link>

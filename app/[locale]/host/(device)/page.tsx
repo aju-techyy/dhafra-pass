@@ -4,6 +4,7 @@ import { SampleBadge } from "@/components/common/badges";
 import { NeedsSignalLink } from "@/components/host/needs-signal-link";
 import { AppHeader } from "@/components/layout/app-header";
 import { UnreadBadge } from "@/components/messages/unread-badge";
+import { InstallButton } from "@/components/offline/install-button";
 import { HostOfflineReady } from "@/components/offline/host-offline-ready";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -111,6 +112,7 @@ export default async function HostHomePage({
             <HostOfflineReady
               hosts={hosts.map(({ id, shortId }) => ({ id, shortId }))}
             />
+            <InstallButton />
 
             <nav aria-label={t("more")} className="grid grid-cols-2 gap-3">
               <NeedsSignalLink

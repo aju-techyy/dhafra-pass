@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReviewStory } from "@/lib/data/types";
+import { StoryAudio } from "./story-audio";
 
 type Content = Pick<
   ReviewStory,
@@ -32,24 +33,6 @@ export function StoryText({ story }: { story: Omit<Content, "audioUrl"> }) {
         </div>
       )}
     </>
-  );
-}
-
-export function StoryAudio({
-  url,
-  ...events
-}: { url: string } & Pick<React.ComponentProps<"audio">, "ref" | "onPlaying">) {
-  return (
-    <audio
-      controls
-      preload="none"
-      src={url}
-      className="w-full"
-      data-testid="story-audio"
-      {...events}
-    >
-      <track kind="captions" />
-    </audio>
   );
 }
 

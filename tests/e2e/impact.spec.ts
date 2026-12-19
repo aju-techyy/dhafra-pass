@@ -194,6 +194,7 @@ test("a judge with only a laptop collects a real stamp through /try", async ({
 test("typing before a page has finished loading loses nothing", async ({
   browser,
 }) => {
+  test.setTimeout(90_000);
   const ctx = await browser.newContext({
     ...phone(),
     serviceWorkers: "block", // so the scripts below can be held back

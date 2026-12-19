@@ -47,6 +47,22 @@ export async function getManagedHosts(): Promise<ManagedHost[]> {
     }));
 }
 
+/**
+ * The key this phone makes its stamp codes with. Read as the signed-in user, so
+ * row-level security checks again that they manage this host.
+ */
+export async function getStampSecret(hostId: string): Promise<string | null> {
+  const { host } = await requireManagedHost(hostId);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("host_secrets")
+    .select("secret")
+    .eq("host_id", host.id)
+    .maybeSingle();
+  if (error) throw new Error(`getStampSecret: ${error.message}`);
+  return typeof data?.secret === "string" ? data.secret : null;
+}
+
 /** Visitors stamped today (Asia/Dubai). */
 export async function visitorsToday(hostId: string): Promise<number> {
   const { host } = await requireManagedHost(hostId);

@@ -8,9 +8,11 @@ import {
   type SerwistPlugin,
 } from "serwist";
 import {
+  isAppPage,
   isHostPage,
   isOfflinePage,
   offlineFallback,
+  offlineNotice,
   PAGES_CACHE,
   pageKey,
   STATIC_CACHE,
@@ -19,7 +21,9 @@ import {
 /**
  * Service worker: lets the host stamp screen and the visitor's passport open
  * with no signal. Pages always come from the network when there is one; the
- * kept copy is only a fallback. API calls and admin pages are never touched.
+ * kept copy is only a fallback. API calls are never touched, and pages that need
+ * signal (messages, admin, ...) are never kept: without it they lead to the kept
+ * "You're offline" page.
  */
 const onlyOk = new CacheableResponsePlugin({ statuses: [200] });
 
@@ -41,7 +45,7 @@ const hostPages = new NetworkFirst({
 async function openKeptPage(url: URL): Promise<Response> {
   const cache = await caches.open(PAGES_CACHE);
   const kept = (await cache.keys()).map((r) => new URL(r.url));
-  const target = offlineFallback(url, kept);
+  const target = offlineFallback(url, kept) ?? offlineNotice(url, kept);
   return target
     ? Response.redirect(new URL(target, url.origin).toString(), 302)
     : Response.error();
@@ -68,11 +72,7 @@ const serwist = new Serwist({
     },
     {
       matcher: ({ request, url, sameOrigin }) =>
-        sameOrigin &&
-        request.mode === "navigate" &&
-        (isOfflinePage(url.pathname) ||
-          /^\/(en|ar)?\/?$/.test(url.pathname) ||
-          /^(\/(en|ar))?\/s\//.test(url.pathname)),
+        sameOrigin && request.mode === "navigate" && isAppPage(url.pathname),
       handler: async ({ event, request, url }) => {
         try {
           if (isHostPage(url.pathname))

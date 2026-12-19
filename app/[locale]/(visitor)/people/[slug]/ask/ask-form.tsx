@@ -12,6 +12,7 @@ import { useRouter } from "@/i18n/navigation";
 import { sendEnquiry } from "@/lib/actions/visitor-network";
 import { attempt } from "@/lib/attempt";
 import { MAX_MESSAGE, MAX_PARTY } from "@/lib/messages/rules";
+import { useFocusInvalid } from "@/lib/use-focus-invalid";
 
 export function AskForm({
   kind,
@@ -38,11 +39,12 @@ export function AskForm({
   // Stays the same when an unchanged form is sent again, so it never arrives twice.
   const requestId = useRef<string | null>(null);
   const booking = kind === "booking";
+  const form = useFocusInvalid(error);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const text = (name: string) => String(form.get(name) ?? "");
+    const data = new FormData(e.currentTarget);
+    const text = (name: string) => String(data.get(name) ?? "");
     requestId.current ??= crypto.randomUUID();
     const input = {
       kind,
@@ -71,6 +73,7 @@ export function AskForm({
 
   return (
     <form
+      ref={form}
       onSubmit={onSubmit}
       onChange={() => {
         requestId.current = null;

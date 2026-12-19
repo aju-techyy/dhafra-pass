@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { FLIPS_TEXT } from "@/lib/validation";
 
 const nameSchema = z
   .string()
@@ -9,6 +10,7 @@ const nameSchema = z
     s
       .normalize("NFC")
       .replace(/[\u0000-\u001f\u007f]/g, "")
+      .replace(FLIPS_TEXT, "")
       .replace(/\s+/g, " ")
       .trim(),
   )

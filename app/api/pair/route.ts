@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { networkKey, takeAttempt } from "@/lib/limits";
 import { hashPairingToken, PAIRING_TOKEN_RE } from "@/lib/pairing/tokens";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +22,17 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
+  // Codes can't be guessed; this only stops a flood. Generous, because a whole
+  // event may pair on one Wi-Fi. Checked before the one-time code is used up.
+  const allowed = await networkKey("pair")
+    .then((key) => takeAttempt(admin, key, 120, 10 * 60))
+    .catch((e) => {
+      console.error("pair limit", e);
+      return true;
+    });
+  if (!allowed)
+    return NextResponse.json({ ok: false, error: "busy" }, { status: 429 });
+
   const { data: token, error: tokenError } = await admin
     .from("pairing_tokens")
     .update({ used_at: new Date().toISOString() })

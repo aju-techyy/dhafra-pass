@@ -52,7 +52,7 @@ export default async function ThreadPage({
           {host ? (
             <Link
               href={`/people/${host.slug}`}
-              className="underline-offset-4 hover:underline"
+              className="inline-flex min-h-touch items-center underline-offset-4 hover:underline"
             >
               {name}
             </Link>

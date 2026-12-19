@@ -39,7 +39,7 @@
   /* Status */
   --success: oklch(0.52 0.12 150);
   --warning: oklch(0.7 0.14 75);
-  --sample: oklch(0.62 0.13 60);
+  --sample: oklch(0.55 0.13 60); /* 4.5:1 with its text */
   --sample-foreground: oklch(0.99 0 0);
 
   /* Passport & stamps */

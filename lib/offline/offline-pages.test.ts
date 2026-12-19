@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  isAppPage,
   isHostPage,
   isOfflinePage,
   offlineFallback,
+  offlineNotice,
   pageKey,
 } from "./offline-pages";
 
@@ -69,5 +71,30 @@ describe("offlineFallback", () => {
 
   it("returns null when nothing useful is kept", () => {
     expect(offlineFallback(u("/en/people"), [u("/en/passport")])).toBeNull();
+  });
+});
+
+describe("offlineNotice", () => {
+  const kept = [u("/en/passport"), u("/en/offline"), u("/ar/offline")];
+
+  it("explains in the right language, and remembers the page", () => {
+    expect(offlineNotice(u("/ar/messages"), kept)).toBe(
+      "/ar/offline?from=%2Far%2Fmessages",
+    );
+    expect(offlineNotice(u(`/en/host/scan?h=${A}`), kept)).toBe(
+      `/en/offline?from=${encodeURIComponent(`/en/host/scan?h=${A}`)}`,
+    );
+    expect(offlineNotice(u("/people/x"), kept)).toMatch(/^\/en\/offline\?/);
+  });
+
+  it("never leads to itself or to a page that isn't there", () => {
+    expect(offlineNotice(u("/en/offline?from=/en"), kept)).toBeNull();
+    expect(offlineNotice(u("/en/me"), [u("/en/passport")])).toBeNull();
+  });
+
+  it("is for pages only", () => {
+    expect(isAppPage("/en/admin/hosts")).toBe(true);
+    expect(isAppPage("/api/auth/callback")).toBe(false);
+    expect(isAppPage("/serwist/sw.js")).toBe(false);
   });
 });

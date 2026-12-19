@@ -3,6 +3,7 @@ import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicSupabaseEnv } from "@/lib/env";
+import { quickFetch } from "./quick-fetch";
 
 /**
  * Service-role client (secret key `sb_secret_...`). Bypasses RLS.
@@ -19,5 +20,6 @@ export function createAdminClient(): SupabaseClient {
   }
   return createSupabaseClient(url, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: quickFetch },
   });
 }

@@ -1,18 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { z } from "zod";
 import { MAC_LENGTH } from "@/lib/crypto/stamp-code";
 
-const codeSchema = z.object({
-  ok: z.literal(true),
-  payload: z.string().min(MAC_LENGTH),
-  shortId: z.string().length(10),
-  digits: z.string().length(6),
-  msLeft: z.number().positive(),
-});
+type Answer = {
+  payload: string;
+  shortId: string;
+  digits: string;
+  msLeft: number;
+};
 
-export type LiveCode = Omit<z.infer<typeof codeSchema>, "ok" | "msLeft"> & {
+/** Checked by hand: the usual library would be a tenth of this page. */
+function readAnswer(body: unknown): Answer {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const { payload, shortId, digits, msLeft } = b;
+  if (
+    b.ok !== true ||
+    typeof payload !== "string" ||
+    payload.length < MAC_LENGTH ||
+    typeof shortId !== "string" ||
+    shortId.length !== 10 ||
+    typeof digits !== "string" ||
+    digits.length !== 6 ||
+    typeof msLeft !== "number" ||
+    !(msLeft > 0)
+  )
+    throw new Error("try code: unexpected answer");
+  return { payload, shortId, digits, msLeft };
+}
+
+export type LiveCode = Omit<Answer, "msLeft"> & {
   /** When the next code is due, on this page's own clock. */
   nextAt: number;
 };
@@ -23,9 +40,7 @@ export async function fetchTryCode(): Promise<LiveCode> {
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
-  const { payload, shortId, digits, msLeft } = codeSchema.parse(
-    await res.json(),
-  );
+  const { payload, shortId, digits, msLeft } = readAnswer(await res.json());
   // Counted from when it was asked for, so a slow answer is never shown longer.
   return { payload, shortId, digits, nextAt: asked + msLeft };
 }

@@ -15,7 +15,10 @@ export function CategoryPicker({
   locale: string;
 }) {
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset
+      className="flex flex-col gap-2"
+      aria-describedby={error ? "categories-error" : undefined}
+    >
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {categories.map((c) => (
@@ -28,13 +31,18 @@ export function CategoryPicker({
               name="categoryIds"
               value={c.id}
               defaultChecked={selected?.includes(c.id)}
+              aria-invalid={error ? true : undefined}
               className="size-5"
             />
             {pick(c.name, locale)}
           </label>
         ))}
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p id="categories-error" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </fieldset>
   );
 }

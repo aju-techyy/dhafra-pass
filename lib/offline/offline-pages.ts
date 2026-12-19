@@ -6,7 +6,7 @@ export const PAGES_CACHE = "dp-pages";
 export const STATIC_CACHE = "dp-static";
 
 const PAGE_RE =
-  /^\/(en|ar)\/(host|host\/stamp|passport|scan|people|collections|achievements|me\/code)$/;
+  /^\/(en|ar)\/(host|host\/stamp|passport|scan|people|collections|achievements|me\/code|offline)$/;
 const STAMP_LINK_RE = /^(?:\/(en|ar))?\/s\/([^/]+)$/;
 const LOCALE_RE = /^\/(en|ar)(?=\/|$)/;
 
@@ -17,6 +17,11 @@ export function isOfflinePage(pathname: string): boolean {
 /** Host screens must open fast on weak signal, so they get a short timeout. */
 export function isHostPage(pathname: string): boolean {
   return isOfflinePage(pathname) && pathname.includes("/host");
+}
+
+/** Any page of the app; never the API, whose answers must not be replaced. */
+export function isAppPage(pathname: string): boolean {
+  return !/^\/(api|_next|serwist)(\/|$)/.test(pathname);
 }
 
 /** One kept copy per page. Only host pages vary by query (?h=<host id>). */
@@ -66,4 +71,15 @@ export function offlineFallback(url: URL, kept: URL[]): string | null {
   }
 
   return href(find(rest));
+}
+
+/** Nothing kept can stand in for `url`: the kept "You're offline" page, or null. */
+export function offlineNotice(url: URL, kept: URL[]): string | null {
+  const { locale, rest } = split(url.pathname);
+  if (rest === "/offline") return null;
+  const notices = kept.filter((u) => split(u.pathname).rest === "/offline");
+  const page =
+    notices.find((u) => split(u.pathname).locale === locale) ?? notices[0];
+  if (!page) return null;
+  return `${page.pathname}?from=${encodeURIComponent(url.pathname + url.search)}`;
 }

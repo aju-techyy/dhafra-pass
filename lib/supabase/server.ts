@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { publicSupabaseEnv } from "@/lib/env";
+import { quickFetch } from "./quick-fetch";
 
 /**
  * Server client bound to the request's cookies (Server Components, Server
@@ -15,6 +16,7 @@ export async function createClient(): Promise<SupabaseClient> {
   const { url, publishableKey } = publicSupabaseEnv();
 
   return createServerClient(url, publishableKey, {
+    global: { fetch: quickFetch },
     cookies: {
       getAll() {
         return cookieStore.getAll();

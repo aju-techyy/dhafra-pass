@@ -21,6 +21,7 @@ export function LoginForm() {
 
 function LoginFormInner() {
   const t = useTranslations("admin");
+  const tm = useTranslations("messages.errors");
   const locale = useLocale();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
@@ -39,7 +40,14 @@ function LoginFormInner() {
       },
     );
     if (signInError) {
-      setError(t("loginError"));
+      // Only the server saying no means the password is wrong.
+      setError(
+        signInError.status === 400
+          ? t("loginError")
+          : signInError.status === 429
+            ? tm("rate_limited")
+            : tm("network"),
+      );
       setBusy(false);
       return;
     }

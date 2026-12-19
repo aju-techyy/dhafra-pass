@@ -8,8 +8,11 @@ import { CollectionBadge, ProgressSlots } from "./badges";
 
 export function CollectionCard({
   collection: c,
+  heading: Heading = "h2",
 }: {
   collection: CollectionProgress;
+  /** One level below the heading above the list. */
+  heading?: "h2" | "h3";
 }) {
   const t = useTranslations("collections");
   const locale = useLocale();
@@ -27,7 +30,7 @@ export function CollectionCard({
       <CollectionBadge icon={c.icon} colorToken={c.colorToken} done={c.done} />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div>
-          <h3 className="font-semibold">{name}</h3>
+          <Heading className="font-semibold">{name}</Heading>
           <p className="text-sm text-muted-foreground">
             {pick(c.description, locale)}
           </p>

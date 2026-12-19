@@ -31,6 +31,7 @@ export function ClaimFlow({
   onReset?: () => void;
 }) {
   const t = useTranslations("claim");
+  const ts = useTranslations("scan");
   const [state, setState] = useState<State>({ kind: "claiming" });
   const started = useRef(false);
 
@@ -47,6 +48,7 @@ export function ClaimFlow({
         className="flex flex-1 flex-col items-center justify-center gap-3 py-16"
         role="status"
       >
+        <h1 className="sr-only">{ts("title")}</h1>
         <Loader2
           className="size-8 animate-spin text-muted-foreground"
           aria-hidden="true"
@@ -59,6 +61,7 @@ export function ClaimFlow({
   if (state.kind === "error") {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
+        <h1 className="sr-only">{ts("title")}</h1>
         <p
           role="alert"
           className="max-w-sm text-lg font-medium"

@@ -220,8 +220,14 @@ test("a story is recorded, reviewed, published, unlocked and heard", async ({
 
   // English subtitles: a draft first, then corrected and approved.
   const english = card.getByTestId("story-subtitles");
-  await card.getByRole("button", { name: "Add English" }).click();
-  await card.getByLabel("English subtitles").fill("A first try.");
+  // Again if the page wasn't running yet when it was tapped.
+  const subtitles = card.getByLabel("English subtitles");
+  await expect(async () => {
+    if (!(await subtitles.isVisible()))
+      await card.getByRole("button", { name: "Add English" }).click();
+    await expect(subtitles).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await subtitles.fill("A first try.");
   await card.getByRole("button", { name: "Save as draft" }).click();
   await expect(english).toHaveAttribute("data-status", "draft");
   await card.getByRole("button", { name: "Edit English" }).click();

@@ -27,7 +27,11 @@ export default async function MyCodePage({
         data-testid="visitor-code"
         data-code={code}
       >
-        <QrSvg value={code} label={t("title")} className="w-full rounded-2xl" />
+        <QrSvg
+          value={code}
+          label={t("qrLabel")}
+          className="w-full rounded-2xl"
+        />
       </div>
       <p className="max-w-sm text-lg">{t("hint")}</p>
       <Link

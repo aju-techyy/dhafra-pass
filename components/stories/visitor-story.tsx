@@ -9,7 +9,8 @@ import { recordListen } from "@/lib/actions/visitor-stories";
 import { attempt } from "@/lib/attempt";
 import type { UnlockedStory } from "@/lib/data/hosts";
 import { pick } from "@/lib/data/types";
-import { StoryAudio, StoryText } from "./story-content";
+import { StoryAudio } from "./story-audio";
+import { StoryText } from "./story-content";
 
 /**
  * An unlocked story. Playing the recording or opening the text counts as heard,

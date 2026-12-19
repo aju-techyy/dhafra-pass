@@ -48,6 +48,8 @@ export async function ensureVisitorSession(): Promise<EnsureSessionResult> {
       error: error.status === 429 ? "rate_limited" : "failed",
     };
   }
-  await keepSessionCookie();
+  // Not waited for: the visitor is collecting a stamp, and phone-setup.tsx does
+  // it again on the next page if this one got lost.
+  void keepSessionCookie();
   return { ok: true, created: true };
 }

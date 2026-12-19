@@ -15,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { applyToHost, type ApplyState } from "@/lib/actions/apply";
 import { attempt } from "@/lib/attempt";
 import type { FormOptions } from "@/lib/data/form-options";
+import { useFocusInvalid } from "@/lib/use-focus-invalid";
 
 async function apply(prev: ApplyState, form: FormData): Promise<ApplyState> {
   const result = await attempt(() => applyToHost(prev, form));
@@ -31,6 +32,7 @@ export function ApplyForm({ options }: { options: FormOptions }) {
   });
   const error = useHostFieldErrors(state.errors);
   const top = useRef<HTMLDivElement>(null);
+  const form = useFocusInvalid(state.errors);
 
   useEffect(() => {
     if (state.ok) top.current?.scrollIntoView({ block: "center" });
@@ -63,6 +65,7 @@ export function ApplyForm({ options }: { options: FormOptions }) {
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-5"
       onSubmit={(e) => {

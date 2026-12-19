@@ -13,6 +13,8 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
+  // More at once makes the phones so slow that tests time out.
+  workers: 4,
   retries: 0,
   reporter: "list",
   // The database is in Mumbai and the first requests are cold.

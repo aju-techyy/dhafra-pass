@@ -2,6 +2,7 @@ import { CircleCheck, MessageCircle, QrCode } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { UnreadBadge } from "@/components/messages/unread-badge";
 import { SignOutButton } from "@/components/layout/sign-out-button";
+import { InstallButton } from "@/components/offline/install-button";
 import { KeepPassport } from "@/components/passport/keep-passport";
 import { KeepProblem } from "@/components/passport/keep-problem";
 import { NamePrompt } from "@/components/passport/name-prompt";
@@ -66,6 +67,7 @@ export default async function MePage({
         {t("messages")}
         <UnreadBadge />
       </Link>
+      <InstallButton />
 
       {!viewer.displayName && <NamePrompt />}
 

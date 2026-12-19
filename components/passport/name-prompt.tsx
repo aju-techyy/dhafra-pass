@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
 import { setDisplayName } from "@/lib/actions/profile";
+import { attempt } from "@/lib/attempt";
 
 /** Asks for a display name when the passport was created silently by a first scan. */
 export function NamePrompt({
@@ -30,7 +31,7 @@ export function NamePrompt({
       return;
     }
     setBusy(true);
-    const result = await setDisplayName(name);
+    const result = await attempt(() => setDisplayName(name));
     setBusy(false);
     if (!result.ok) {
       setError(

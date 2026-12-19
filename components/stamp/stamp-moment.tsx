@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { canKeepPassport } from "@/lib/auth/keep-options";
 import { pick } from "@/lib/data/types";
 import type { ClaimDone } from "@/lib/stamps/claim-outcome";
+import { useModal } from "@/lib/use-modal";
 import { EarnedList, earnedDuration } from "./earned-list";
 import { Stamp } from "./stamp";
 
@@ -45,6 +46,7 @@ export function StampMoment({
   const reduce = useReducedMotion() ?? false;
   const [askName, setAskName] = useState(needsName);
   const name = pick(stamp.host.name, locale);
+  const screen = useModal<HTMLElement>();
 
   useEffect(() => {
     if (
@@ -76,6 +78,7 @@ export function StampMoment({
 
   return (
     <section
+      ref={screen}
       role="dialog"
       aria-modal="true"
       aria-labelledby="stamp-moment-title"
@@ -118,7 +121,9 @@ export function StampMoment({
       <div className="mt-6 flex w-full max-w-md flex-col items-center gap-3 text-center">
         <motion.h1
           id="stamp-moment-title"
-          className="text-title font-bold"
+          tabIndex={-1}
+          data-autofocus
+          className="text-title font-bold outline-none"
           {...reveal(0)}
         >
           {headline}

@@ -11,7 +11,6 @@ export function SampleBadge({ className }: { className?: string }) {
         className,
       )}
       title={t("sampleAria")}
-      aria-label={t("sampleAria")}
     >
       {t("sample")}
     </span>

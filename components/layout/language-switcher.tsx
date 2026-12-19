@@ -29,7 +29,6 @@ export function LanguageSwitcher() {
       className="min-h-touch px-3"
       onClick={switchLocale}
       disabled={isPending}
-      aria-label={t("switchToAria")}
       lang={next}
       data-testid="language-switch"
     >

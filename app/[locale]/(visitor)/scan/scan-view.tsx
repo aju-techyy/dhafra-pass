@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Scanner } from "@/components/qr/scanner";
 import { ClaimFlow } from "@/components/stamp/claim-flow";
@@ -10,6 +10,7 @@ import { DeepLinkClaim } from "@/components/stamp/deep-link-claim";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { extractPayload, parseManualCode } from "@/lib/crypto/stamp-code";
+import { warmUpClaims } from "@/lib/stamps/warm-up";
 import { useHydrated } from "@/lib/use-hydrated";
 
 type Claim = {
@@ -28,6 +29,8 @@ export function ScanView() {
   const hydrated = useHydrated();
   const param = useSearchParams().get("p");
   const linked = hydrated ? param : null;
+
+  useEffect(warmUpClaims, []);
 
   const onScan = useCallback(
     (text: string) => {

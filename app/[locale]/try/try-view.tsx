@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Copy, ExternalLink } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { SampleBadge } from "@/components/common/badges";
 import { QrSvg } from "@/components/qr/qr-svg";
@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatShortId } from "@/lib/crypto/stamp-code";
 import { pick, type HostSummary } from "@/lib/data/types";
+import { warmUpClaims } from "@/lib/stamps/warm-up";
 import { fetchTryCode, useTryCode } from "@/lib/try/use-try-code";
 
 /**
@@ -22,6 +23,8 @@ export function TryView({ host }: { host: HostSummary }) {
   const [ready, setReady] = useState(false);
   const name = pick(host.name, locale);
 
+  useEffect(warmUpClaims, []);
+
   return (
     <>
       <div className="flex flex-col items-center gap-1">
@@ -32,7 +35,7 @@ export function TryView({ host }: { host: HostSummary }) {
         <p className="text-muted-foreground">{pick(host.town.name, locale)}</p>
       </div>
       {ready ? (
-        <StampStep onBack={() => setReady(false)} />
+        <StampStep name={name} onBack={() => setReady(false)} />
       ) : (
         <OpenStep name={name} onReady={() => setReady(true)} />
       )}
@@ -61,7 +64,7 @@ function OpenStep({ name, onReady }: { name: string; onReady: () => void }) {
       const { payload } = await fetchTryCode();
       router.push(`/s/${payload}`);
     } catch {
-      toast.error(tc("tryAgain"));
+      toast.error(tc("failed"));
       setBusy(false);
     }
   }
@@ -83,7 +86,7 @@ function OpenStep({ name, onReady }: { name: string; onReady: () => void }) {
         data-testid="open-qr"
         data-url={origin && `${origin}/start`}
       >
-        {origin && <QrSvg value={`${origin}/start`} label={t("openOnPhone")} />}
+        {origin && <QrSvg value={`${origin}/start`} label={t("openQrLabel")} />}
       </div>
       <Button
         size="lg"
@@ -100,7 +103,7 @@ function OpenStep({ name, onReady }: { name: string; onReady: () => void }) {
   );
 }
 
-function StampStep({ onBack }: { onBack: () => void }) {
+function StampStep({ name, onBack }: { name: string; onBack: () => void }) {
   const t = useTranslations("try");
   const ta = useTranslations("hostApp");
   const tc = useTranslations("common");
@@ -124,7 +127,7 @@ function StampStep({ onBack }: { onBack: () => void }) {
       <p className="text-lg font-medium">{t("scanThis")}</p>
       {!code || !typed ? (
         <p role="status" className="py-16 text-muted-foreground">
-          {failed ? tc("offline") : tc("loading")}
+          {failed ? t("retrying") : tc("loading")}
         </p>
       ) : (
         <>
@@ -135,7 +138,7 @@ function StampStep({ onBack }: { onBack: () => void }) {
           >
             <QrSvg
               value={`${window.location.origin}/s/${code.payload}`}
-              label={ta("scanToCollect")}
+              label={ta("qrLabel", { name })}
             />
           </div>
           <p
@@ -143,7 +146,7 @@ function StampStep({ onBack }: { onBack: () => void }) {
             className="font-semibold tabular-nums"
             data-testid="try-seconds"
           >
-            {failed ? tc("offline") : ta("newCodeIn", { seconds })}
+            {failed ? t("retrying") : ta("newCodeIn", { seconds })}
           </p>
 
           <section className="flex w-full flex-col items-center gap-3 rounded-2xl bg-card p-4 ring-1 ring-border">
@@ -208,7 +211,7 @@ function NewTabLink({ label }: { label: string }) {
         className: "min-h-touch px-4",
       })}
     >
-      <ExternalLink aria-hidden="true" />
+      <ExternalLink className="rtl:-scale-x-100" aria-hidden="true" />
       {label}
     </Link>
   );

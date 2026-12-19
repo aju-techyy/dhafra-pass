@@ -111,6 +111,10 @@ test("a visitor gets no admin data, in the page or in its raw data", async ({
   await page.getByRole("button", { name: "Start my passport" }).click();
   await expect(page).toHaveURL(/\/en\/passport$/);
 
+  const key = await page.request.get(`/api/host/secret?h=${hostId}`);
+  expect(key.status()).toBe(403);
+  expect(await key.json()).toEqual({ ok: false });
+
   const leaks: string[] = [];
   for (const path of [...PRIVATE, `/admin/hosts/${hostId}`]) {
     // As a page, as a Next.js data request, and as one that claims the layout

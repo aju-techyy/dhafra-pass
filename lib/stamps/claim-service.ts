@@ -10,6 +10,8 @@ import {
   constantTimeEqual,
   parseManualCode,
   parsePayload,
+  type ParsedManualCode,
+  type ParsedPayload,
 } from "@/lib/crypto/stamp-code";
 import type { EarnedAchievement, EarnedCollection } from "@/lib/data/types";
 import { levelFor, type Level } from "@/lib/progress/levels";
@@ -117,71 +119,47 @@ export async function claimStamp(
       : parseManualCode(input.code);
   if (!parsed) return { ok: false, error: "invalid_code" };
 
+  const [recent, host] = await Promise.all([
+    repo.countRecentAttempts(visitorId, nowMs - RATE_LIMIT_WINDOW_MS),
+    repo.findHostByShortId(parsed.shortId),
+  ]);
   // Rate limit (counts every well-formed attempt, valid or not)
-  const recent = await repo.countRecentAttempts(
-    visitorId,
-    nowMs - RATE_LIMIT_WINDOW_MS,
-  );
   if (recent >= RATE_LIMIT_MAX) return { ok: false, error: "rate_limited" };
-  await repo.recordAttempt(visitorId);
 
-  // Host must exist and be approved
-  const host = await repo.findHostByShortId(parsed.shortId);
-  if (!host || host.status !== "approved")
-    return { ok: false, error: "unknown_host" };
-
-  // 2. MAC (constant-time) + 3/4. time window
-  let step: number;
-  let verification: "online" | "offline";
-  let scannedAtMs: number;
-
-  if (input.kind === "payload" && "mac" in parsed) {
-    const expected = await computeMac(host.secret, host.id, parsed.step);
-    if (!constantTimeEqual(expected, parsed.mac))
-      return { ok: false, error: "invalid_code" };
-    const window = checkWindow(parsed.step, nowMs, input.scannedAtMs);
-    if (!window.ok) return { ok: false, error: window.reason };
-    step = parsed.step;
-    verification = window.verification;
-    scannedAtMs = window.scannedAtMs;
-  } else if ("digits" in parsed) {
-    // Manual codes are always live: try every step in the online window.
-    let matched: number | null = null;
-    for (const s of candidateSteps(nowMs)) {
-      const digits = await computeDigits(host.secret, host.id, s);
-      if (constantTimeEqual(digits, parsed.digits)) matched = s;
-    }
-    if (matched === null) return { ok: false, error: "invalid_code" };
-    step = matched;
-    verification = "online";
-    scannedAtMs = nowMs;
-  } else {
-    return { ok: false, error: "invalid_code" };
+  const code = await checkCode(host, parsed, input, nowMs);
+  if (!code.ok) {
+    await repo.recordAttempt(visitorId);
+    return code;
   }
-
-  // Hosts can't stamp their own passport
-  if (await repo.isManager(visitorId, host.id))
-    return { ok: false, error: "own_stamp" };
-
+  const { step, verification, scannedAtMs } = code;
   const day = dubaiDay(scannedAtMs);
 
+  // Everything else that has to be known first, asked at the same time: each
+  // question is a trip to the database, and the visitor is waiting.
+  const [isManager, existing, offlineToday, eventId, before] =
+    await Promise.all([
+      repo.isManager(visitorId, code.host.id),
+      repo.findStamp(visitorId, code.host.id, day),
+      verification === "offline"
+        ? repo.countOfflineStampsOnDay(visitorId, day)
+        : 0,
+      repo.findEventId(scannedAtMs, code.host.townId), // 7. Event edition
+      repo.visitorStats(visitorId),
+      repo.recordAttempt(visitorId),
+    ]);
+
+  // Hosts can't stamp their own passport
+  if (isManager) return { ok: false, error: "own_stamp" };
+
   // 5. One stamp per visitor × host × day: a repeat returns the existing stamp
-  const existing = await repo.findStamp(visitorId, host.id, day);
-  if (existing) return success(existing, host.slug, true, NOTHING_EARNED);
+  if (existing) return success(existing, code.host.slug, true, NOTHING_EARNED);
 
-  if (verification === "offline") {
-    const offlineToday = await repo.countOfflineStampsOnDay(visitorId, day);
-    if (offlineToday >= OFFLINE_DAILY_LIMIT)
-      return { ok: false, error: "offline_limit" };
-  }
+  if (offlineToday >= OFFLINE_DAILY_LIMIT)
+    return { ok: false, error: "offline_limit" };
 
-  // 7. Event edition
-  const eventId = await repo.findEventId(scannedAtMs, host.townId);
-
-  const before = await repo.visitorStats(visitorId);
   const inserted = await repo.insertStamp({
     visitorId,
-    hostId: host.id,
+    hostId: code.host.id,
     eventId,
     step,
     scannedAtMs,
@@ -189,8 +167,8 @@ export async function claimStamp(
   });
   if (!inserted) {
     // Lost a race with a parallel claim of the same stamp: return that one.
-    const raced = await repo.findStamp(visitorId, host.id, day);
-    if (raced) return success(raced, host.slug, true, NOTHING_EARNED);
+    const raced = await repo.findStamp(visitorId, code.host.id, day);
+    if (raced) return success(raced, code.host.slug, true, NOTHING_EARNED);
     return { ok: false, error: "invalid_code" };
   }
 
@@ -205,10 +183,58 @@ export async function claimStamp(
   ]);
   const levelBefore = levelFor(before.distinctHosts, before.eventsAttended);
   const levelAfter = levelFor(after.distinctHosts, after.eventsAttended);
-  return success(inserted, host.slug, false, {
+  return success(inserted, code.host.slug, false, {
     ...progress,
     level: levelAfter !== levelBefore ? levelAfter : null,
   });
+}
+
+type CheckedCode =
+  | {
+      ok: true;
+      host: ClaimHost;
+      step: number;
+      verification: "online" | "offline";
+      scannedAtMs: number;
+    }
+  | { ok: false; error: ClaimError };
+
+/** The host exists and is approved, and this is their code for that moment. */
+async function checkCode(
+  host: ClaimHost | null,
+  parsed: ParsedPayload | ParsedManualCode,
+  input: ClaimInput,
+  nowMs: number,
+): Promise<CheckedCode> {
+  if (!host || host.status !== "approved")
+    return { ok: false, error: "unknown_host" };
+
+  // 2. MAC (constant-time) + 3/4. time window
+  if (input.kind === "payload" && "mac" in parsed) {
+    const expected = await computeMac(host.secret, host.id, parsed.step);
+    if (!constantTimeEqual(expected, parsed.mac))
+      return { ok: false, error: "invalid_code" };
+    const window = checkWindow(parsed.step, nowMs, input.scannedAtMs);
+    if (!window.ok) return { ok: false, error: window.reason };
+    const { verification, scannedAtMs } = window;
+    return { ok: true, host, step: parsed.step, verification, scannedAtMs };
+  }
+
+  // Typed codes are always live: try every step in the online window.
+  if (!("digits" in parsed)) return { ok: false, error: "invalid_code" };
+  let matched: number | null = null;
+  for (const s of candidateSteps(nowMs)) {
+    const digits = await computeDigits(host.secret, host.id, s);
+    if (constantTimeEqual(digits, parsed.digits)) matched = s;
+  }
+  if (matched === null) return { ok: false, error: "invalid_code" };
+  return {
+    ok: true,
+    host,
+    step: matched,
+    verification: "online",
+    scannedAtMs: nowMs,
+  };
 }
 
 function success(

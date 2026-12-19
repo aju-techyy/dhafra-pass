@@ -31,6 +31,18 @@ const STATUS: Record<ClaimError, number> = {
   too_old: 422,
 };
 
+/**
+ * Called when a scanner opens, so this function and its database connection are
+ * awake by the time there is a stamp to collect. Gives nothing away.
+ */
+export async function GET() {
+  await createAdminClient().from("towns").select("id").limit(1);
+  return new NextResponse(null, {
+    status: 204,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {

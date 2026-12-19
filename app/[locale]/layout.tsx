@@ -7,6 +7,7 @@ import { PhoneSetup } from "@/components/offline/phone-setup";
 import { DirectionProvider } from "@/components/ui/direction";
 import { Toaster } from "@/components/ui/sonner";
 import { directionFor, routing } from "@/i18n/routing";
+import { BRAND_COLORS } from "@/lib/brand";
 import "../globals.css";
 
 const fontLatin = IBM_Plex_Sans({
@@ -21,23 +22,35 @@ const fontArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  // Four files that English pages rarely need. The browser gets each one when
+  // there is text for it.
+  preload: false,
 });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: BRAND_COLORS.background,
 };
 
 export async function generateMetadata({
   params,
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({
-    locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
-    namespace: "app",
-  });
-  return { title: t("name") };
+  const known = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
+  const t = await getTranslations({ locale: known, namespace: "app" });
+  return {
+    title: t("name"),
+    manifest: `/${known}/app.webmanifest`,
+    appleWebApp: { title: t("name"), statusBarStyle: "default" },
+    icons: {
+      icon: [{ url: "/icons/icon-192.png", sizes: "192x192" }],
+      apple: "/icons/apple-touch-icon.png",
+    },
+  };
 }
 
 export function generateStaticParams() {

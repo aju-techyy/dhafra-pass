@@ -136,7 +136,7 @@ export function PairDialog({
         {pending && <p role="status">{tc("loading")}</p>}
         {failed && (
           <p role="alert" className="text-sm font-medium text-destructive">
-            {tc("tryAgain")}
+            {tc("failed")}
           </p>
         )}
 
@@ -149,7 +149,7 @@ export function PairDialog({
               {t("pairExpires", { time: mmss(left) })}
             </p>
             <details className="w-full text-sm">
-              <summary className="cursor-pointer text-muted-foreground">
+              <summary className="min-h-touch cursor-pointer py-3 text-muted-foreground">
                 {t("pairLink")}
               </summary>
               <PairUrl url={link.url} />
