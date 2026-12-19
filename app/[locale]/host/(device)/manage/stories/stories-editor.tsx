@@ -4,19 +4,18 @@ import { Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { SampleBadge } from "@/components/common/badges";
-import { TextField } from "@/components/forms/field";
 import { ItemForm } from "@/components/host/item-editor";
 import { useSave } from "@/components/host/use-save";
+import type { Recording } from "@/components/host/voice-recorder";
 import {
-  VoiceRecorder,
-  type Recording,
-} from "@/components/host/voice-recorder";
+  attachRecording,
+  NewStoryFields,
+} from "@/components/stories/new-story-fields";
 import { StoryContent } from "@/components/stories/story-content";
 import { StoryStatus } from "@/components/stories/story-status";
 import { Button } from "@/components/ui/button";
 import { removeStory, saveStory } from "@/lib/actions/host-manage";
 import { pick, type ReviewStory } from "@/lib/data/types";
-import { MAX_AUDIO_BYTES } from "@/lib/media/limits";
 
 export function StoriesEditor({
   hostId,
@@ -67,46 +66,16 @@ function StoryForm({ hostId, close }: { hostId: string; close: () => void }) {
       onCancel={close}
       onSubmit={(form) => {
         form.set("hostId", hostId);
-        if (recording) {
-          if (recording.blob.size > MAX_AUDIO_BYTES)
-            return setError(tm("errors.audio"));
-          form.set("audio", recording.blob, "story");
-          form.set("durationS", String(recording.seconds));
-        }
+        if (!attachRecording(form, recording))
+          return setError(tm("errors.audio"));
         save(() => saveStory(form), close, t("sent"));
       }}
     >
-      <VoiceRecorder
-        value={recording}
-        onChange={setRecording}
+      <NewStoryFields
+        recording={recording}
+        onRecording={setRecording}
         onBusy={setBusy}
-      />
-      <TextField
-        name="titleAr"
-        label={t("titleAr")}
-        dir="rtl"
-        maxLength={120}
-      />
-      <TextField
-        name="titleEn"
-        label={t("titleEn")}
-        hint={tm("oneLanguage")}
-        dir="ltr"
-        maxLength={120}
-      />
-      <TextField
-        name="textAr"
-        label={t("textAr")}
-        dir="rtl"
-        multiline
-        maxLength={5000}
-      />
-      <TextField
-        name="textEn"
-        label={t("textEn")}
-        dir="ltr"
-        multiline
-        maxLength={5000}
+        recordLabel={t("record")}
       />
     </ItemForm>
   );

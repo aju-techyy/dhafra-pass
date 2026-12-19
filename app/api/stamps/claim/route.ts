@@ -3,6 +3,7 @@ import { z } from "zod";
 import { mapStampView, STAMP_VIEW_SELECT } from "@/lib/data/mappers";
 import { claimStamp, type ClaimError } from "@/lib/stamps/claim-service";
 import { supabaseClaimRepo } from "@/lib/stamps/supabase-claim-repo";
+import { getFeaturedStory } from "@/lib/stories/featured";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -79,18 +80,20 @@ export async function POST(request: Request) {
       .select(STAMP_VIEW_SELECT)
       .eq("id", result.stamp.id)
       .single();
-  const [first, { count: totalStamps }, { data: profile }] = await Promise.all([
-    readStamp(),
-    admin
-      .from("stamps")
-      .select("id", { count: "exact", head: true })
-      .eq("visitor_id", user.id),
-    admin
-      .from("profiles")
-      .select("display_name")
-      .eq("id", user.id)
-      .maybeSingle(),
-  ]);
+  const [first, story, { count: totalStamps }, { data: profile }] =
+    await Promise.all([
+      readStamp(),
+      getFeaturedStory(admin, user.id, result.stamp.hostId),
+      admin
+        .from("stamps")
+        .select("id", { count: "exact", head: true })
+        .eq("visitor_id", user.id),
+      admin
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .maybeSingle(),
+    ]);
   // The stamp is saved by now, so a hiccup here must not look like a failure.
   const row = first.data ?? (await readStamp()).data;
   const stamp = mapStampView(row);
@@ -103,5 +106,6 @@ export async function POST(request: Request) {
     isAnonymous: user.is_anonymous === true,
     stamp,
     newlyEarned: result.newlyEarned,
+    story,
   });
 }

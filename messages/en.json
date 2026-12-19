@@ -171,7 +171,10 @@
     "followed": "{name} is now with your people!",
     "ask": "Ask a question",
     "book": "Request a booking",
-    "bookItem": "Request a booking: {item}"
+    "bookItem": "Request a booking: {item}",
+    "heard": "Heard",
+    "readText": "Read the story",
+    "inEnglishTranslated": "In English (translated)"
   },
   "hostApp": {
     "showStamp": "Show my stamp",
@@ -292,7 +295,35 @@
     "pairCopy": "Copy link",
     "pairCopied": "Link copied",
     "pairCopyFailed": "Couldn't copy. Press and hold the link instead.",
-    "pairMessage": "مرحبًا! افتح هذا الرابط على الهاتف الذي ستستخدمه لختمك في دفتر الظفرة. يعمل مرة واحدة خلال 24 ساعة.\n\nHello! Open this link on the phone you'll use for your Dhafra Pass stamp. It works once, within 24 hours.\n\n{url}"
+    "pairMessage": "مرحبًا! افتح هذا الرابط على الهاتف الذي ستستخدمه لختمك في دفتر الظفرة. يعمل مرة واحدة خلال 24 ساعة.\n\nHello! Open this link on the phone you'll use for your Dhafra Pass stamp. It works once, within 24 hours.\n\n{url}",
+    "addStory": "Add a story",
+    "storiesCaughtUp": "All caught up! No stories are waiting.",
+    "storiesNewest": "Showing the newest {count}. Open a host to see all of theirs.",
+    "english": {
+      "label": "English subtitles",
+      "status": {
+        "none": "None yet",
+        "draft": "Draft, visitors don't see it",
+        "approved": "Approved"
+      },
+      "add": "Add English",
+      "edit": "Edit English",
+      "approve": "Approve English",
+      "approved": "English approved",
+      "saveApproved": "Save and approve",
+      "saveDraft": "Save as draft",
+      "machineDraft": "Machine draft",
+      "drafting": "Translating…",
+      "drafted": "Draft ready. Check it, then approve it."
+    },
+    "newStory": {
+      "host": "Whose story is it?",
+      "chooseHost": "Choose a host",
+      "record": "Record their voice",
+      "publish": "Publish straight away",
+      "published": "Story published",
+      "saved": "Saved. It waits for review."
+    }
   },
   "errors": {
     "notFoundTitle": "We couldn't find that page",
@@ -375,7 +406,7 @@
     "updated": "Last updated {date}",
     "store": {
       "title": "What we store",
-      "body": "The name you choose, the stamps you collect (which host, and when), the collections and achievements they unlock, the rewards a host gives you (which, and when), the hosts you follow, the categories you pick, and the questions and booking requests you send to hosts. If you keep your passport, also your email address. For hosts: their name, photo, town, categories, bio, offerings, rewards and stories, including voice recordings. If you apply to be a host, also your WhatsApp number."
+      "body": "The name you choose, the stamps you collect (which host, and when), the collections and achievements they unlock, the rewards a host gives you (which, and when), the hosts you follow, the stories you listen to or read, the categories you pick, and the questions and booking requests you send to hosts. If you keep your passport, also your email address. For hosts: their name, photo, town, categories, bio, offerings, rewards and stories, including voice recordings. If you apply to be a host, also your WhatsApp number."
     },
     "google": {
       "title": "If you continue with Google",
@@ -383,19 +414,20 @@
     },
     "use": {
       "title": "What we use it for",
-      "body": "To show your passport, unlock stories, count your rewards, pass your messages to hosts, open your passport on another phone and stop misuse. We use a host's WhatsApp number only to send their pairing link. We don't show ads, and we don't sell your data or share it with advertisers."
+      "body": "To show your passport, unlock stories, count your rewards and the stories you hear, pass your messages to hosts, open your passport on another phone and stop misuse. We use a host's WhatsApp number only to send their pairing link. We don't show ads, and we don't sell your data or share it with advertisers."
     },
     "see": {
       "title": "Who can see it",
-      "body": "Hosts whose stamp you collect can see your name and when you met, and the rewards they gave you. Organisers who run the pass can see it too. Other visitors can't see your passport. Messages are shown only to you and the phones of the host you wrote to; organisers don't see them in the app. Only organisers can see a host's WhatsApp number and stories that aren't published yet."
+      "body": "Hosts whose stamp you collect can see your name and when you met, and the rewards they gave you. Organisers who run the pass can see it too. Other visitors can't see your passport. Only you see which stories you listened to or read. Messages are shown only to you and the phones of the host you wrote to; organisers don't see them in the app. Only organisers can see a host's WhatsApp number and stories that aren't published yet."
     },
     "where": {
       "title": "Where it's kept",
-      "body": "In a Supabase database in Mumbai, India, and on Vercel, which runs the website. Both keep short technical logs, such as IP addresses, to run the service securely."
+      "body": "In a Supabase database in Mumbai, India, and on Vercel, which runs the website. Both keep short technical logs, such as IP addresses, to run the service securely.",
+      "translate": "If an organiser asks for a first English translation of a story, only the story's text goes to Google's translation service. We take out the host's name, phone numbers and emails first."
     },
     "phone": {
       "title": "On your phone",
-      "body": "One sign-in cookie keeps your passport open. Pages and scans are saved on your phone so they work without signal. We don't use tracking cookies. The camera is used only to read codes; no pictures of them are saved or sent. The microphone is used only when a host records a story."
+      "body": "One sign-in cookie keeps your passport open. Pages and scans are saved on your phone so they work without signal. We don't use tracking cookies. The camera is used only to read codes; no pictures of them are saved or sent. The microphone is used only when a host or an organiser records a story."
     },
     "delete": {
       "title": "Delete your data",
@@ -522,7 +554,10 @@
       "audio": "That recording didn't work. Record a shorter one.",
       "rate_limited": "That was a lot at once. Wait a few minutes and try again.",
       "network": "No connection. Check your signal and try again.",
-      "failed": "Couldn't save. Try again."
+      "failed": "Couldn't save. Try again.",
+      "host": "Choose whose story it is.",
+      "english": "This story only has English text, so it can't be empty.",
+      "translate": "The machine draft didn't work. Write the English yourself."
     }
   },
   "apply": {

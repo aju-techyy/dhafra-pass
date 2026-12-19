@@ -25,11 +25,13 @@ export function VoiceRecorder({
   value,
   onChange,
   onBusy,
+  recordLabel,
 }: {
   value: Recording | null;
   onChange: (recording: Recording | null) => void;
   /** True while the microphone is recording. */
   onBusy: (busy: boolean) => void;
+  recordLabel: string;
 }) {
   const t = useTranslations("manage.stories");
   const [state, setState] = useState<"idle" | "recording">("idle");
@@ -157,7 +159,7 @@ export function VoiceRecorder({
           onClick={start}
         >
           <Mic className="size-8!" aria-hidden="true" />
-          {t("record")}
+          {recordLabel}
         </Button>
       )}
       {problem && (

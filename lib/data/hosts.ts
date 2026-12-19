@@ -5,6 +5,7 @@ import { rewardProgress, type RewardProgress } from "@/lib/rewards/progress";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { HOST_SUMMARY_SELECT, mapHostSummary } from "./mappers";
+import { signAudio } from "./review-stories";
 import type { Bilingual, HostSummary, OfferingKind } from "./types";
 
 export type HostProfile = HostSummary & {
@@ -22,6 +23,8 @@ export type StoryMeta = {
 export type UnlockedStory = StoryMeta & {
   transcriptAr: string | null;
   subtitleEn: string | null;
+  /** The English started as a machine translation (checked by a person). */
+  translated: boolean;
   audioUrl: string | null;
 };
 
@@ -65,7 +68,8 @@ export async function getStoryList(hostId: string): Promise<StoryMeta[]> {
     .select("id, title_en, title_ar, duration_s, is_sample, sort")
     .eq("host_id", hostId)
     .eq("status", "published")
-    .order("sort");
+    .order("sort")
+    .order("created_at");
   if (error) throw new Error(`getStoryList: ${error.message}`);
   return (data ?? []).map((s) => ({
     id: s.id,
@@ -105,7 +109,9 @@ export async function getUnlockedStories(
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("stories")
-    .select("id, transcript_ar, subtitle_en, subtitle_status, audio_path")
+    .select(
+      "id, transcript_ar, subtitle_en, subtitle_status, subtitle_translated, audio_path",
+    )
     .eq("host_id", hostId)
     .eq("status", "published")
     .in(
@@ -115,28 +121,38 @@ export async function getUnlockedStories(
   if (error) throw new Error(`getUnlockedStories: ${error.message}`);
   const byId = new Map((data ?? []).map((r) => [r.id as string, r]));
 
-  return Promise.all(
-    stories.map(async (meta) => {
-      const row = byId.get(meta.id);
-      let audioUrl: string | null = null;
-      if (row?.audio_path) {
-        const { data: signed } = await admin.storage
-          .from("story-audio")
-          .createSignedUrl(row.audio_path as string, 60 * 60);
-        audioUrl = signed?.signedUrl ?? null;
-      }
-      return {
-        ...meta,
-        transcriptAr: (row?.transcript_ar as string | null) ?? null,
-        // Only subtitles a person has approved are shown.
-        subtitleEn:
-          row?.subtitle_status === "approved"
-            ? ((row.subtitle_en as string | null) ?? null)
-            : null,
-        audioUrl,
-      };
-    }),
+  const urls = await signAudio(
+    admin,
+    (data ?? []).map((r) => r.audio_path),
   );
+  return stories.map((meta) => {
+    const row = byId.get(meta.id);
+    // Only subtitles a person has approved are shown.
+    const approved = row?.subtitle_status === "approved";
+    return {
+      ...meta,
+      transcriptAr: row?.transcript_ar ?? null,
+      subtitleEn: approved ? (row.subtitle_en ?? null) : null,
+      translated: approved && row.subtitle_translated === true,
+      audioUrl: urls.get(row?.audio_path ?? "") ?? null,
+    };
+  });
+}
+
+/** Which of these stories the visitor has heard or read (RLS: own rows). */
+export async function getHeardStoryIds(
+  userId: string,
+  storyIds: string[],
+): Promise<Set<string>> {
+  if (storyIds.length === 0) return new Set();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("story_listens")
+    .select("story_id")
+    .eq("visitor_id", userId)
+    .in("story_id", storyIds);
+  if (error) console.error("getHeardStoryIds", error.message);
+  return new Set((data ?? []).map((r) => String(r.story_id)));
 }
 
 export type OfferingView = {

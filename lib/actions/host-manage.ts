@@ -7,13 +7,11 @@ import { z } from "zod";
 import { requireManagedHost, type HostAccess } from "@/lib/auth/require-host";
 import { setCategories } from "@/lib/hosts/host-fields";
 import { takeAttempt } from "@/lib/limits";
-import {
-  MAX_AUDIO_BYTES,
-  MAX_PHOTO_BYTES,
-  MAX_VOICE_NOTE_S,
-} from "@/lib/media/limits";
-import { sniffAudio, sniffImage, type MediaType } from "@/lib/media/sniff";
+import { MAX_PHOTO_BYTES } from "@/lib/media/limits";
+import { readUpload } from "@/lib/media/read-upload";
+import { sniffImage } from "@/lib/media/sniff";
 import { parseAmount } from "@/lib/amount";
+import { insertStory, readStoryForm } from "@/lib/stories/new-story";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { bothLanguages, cleanText } from "@/lib/validation";
 
@@ -28,6 +26,10 @@ export type ManageError =
   | "story"
   | "photo"
   | "audio"
+  // Organisers only: admin-stories.ts shares the form and its messages.
+  | "host"
+  | "english"
+  | "translate"
   | "rate_limited"
   | "failed";
 export type ManageResult = { ok: true } | { ok: false; error: ManageError };
@@ -56,21 +58,6 @@ async function change(
 function must(error: { message: string } | null): ManageResult {
   if (error) throw new Error(error.message);
   return { ok: true };
-}
-
-type Upload = MediaType & { bytes: Uint8Array };
-
-/** null = no file sent; "bad" = too big or not a type we accept. */
-async function readUpload(
-  file: FormDataEntryValue | null,
-  maxBytes: number,
-  sniff: (bytes: Uint8Array) => MediaType | null,
-): Promise<Upload | null | "bad"> {
-  if (file === null) return null;
-  if (!(file instanceof Blob) || file.size > maxBytes) return "bad";
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const type = sniff(bytes);
-  return type ? { ...type, bytes } : "bad";
 }
 
 // ---------------------------------------------------------------------------
@@ -242,63 +229,18 @@ export async function setVisible(input: unknown): Promise<ManageResult> {
 // Stories: always saved as "pending"; only an organiser can publish them.
 // ---------------------------------------------------------------------------
 
-const storySchema = z.object({
-  titleEn: cleanText(120),
-  titleAr: cleanText(120),
-  textAr: cleanText(5000),
-  textEn: cleanText(5000),
-});
-
 export async function saveStory(formData: FormData): Promise<ManageResult> {
   const access = await requireManagedHost(formData);
-  const text = (name: string) => String(formData.get(name) ?? "");
-  const parsed = storySchema.safeParse({
-    titleEn: text("titleEn"),
-    titleAr: text("titleAr"),
-    textAr: text("textAr"),
-    textEn: text("textEn"),
-  });
-  if (!parsed.success) return fail("tooLong");
-  const v = parsed.data;
-  const title = bothLanguages(v.titleEn, v.titleAr);
-  if (!title.en) return fail("title");
-  const audio = await readUpload(
-    formData.get("audio"),
-    MAX_AUDIO_BYTES,
-    sniffAudio,
-  );
-  if (audio === "bad") return fail("audio");
-  if (!audio && !v.textAr && !v.textEn) return fail("story");
-  const seconds = Math.round(Number(formData.get("durationS")));
-  const durationS =
-    audio && seconds >= 1 && seconds <= MAX_VOICE_NOTE_S + 5 ? seconds : null;
-
+  const read = await readStoryForm(formData);
+  if ("error" in read) return fail(read.error);
   return change(access, "saveStory", async (admin) => {
-    const { host, viewer } = access;
-    const bucket = admin.storage.from("story-audio");
-    let path: string | null = null;
-    if (audio) {
-      path = `${host.id}/${randomBytes(12).toString("hex")}.${audio.ext}`;
-      const { error } = await bucket.upload(path, audio.bytes, {
-        contentType: audio.mime,
-      });
-      must(error);
-    }
-    const { error } = await admin.from("stories").insert({
-      host_id: host.id,
-      contributed_by: viewer.userId,
-      title_en: title.en,
-      title_ar: title.ar,
-      audio_path: path,
-      duration_s: durationS,
-      transcript_ar: v.textAr || null,
-      subtitle_en: v.textEn || null,
-      subtitle_status: v.textEn ? "draft" : "none",
-      status: "pending",
-      is_sample: host.isSample,
+    await insertStory(admin, read.story, {
+      hostId: access.host.id,
+      isSample: access.host.isSample,
+      contributedBy: access.viewer.userId,
+      publish: false,
     });
-    if (error && path) await bucket.remove([path]);
-    return must(error);
+    return { ok: true };
   });
 }
 

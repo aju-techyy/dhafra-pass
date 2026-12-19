@@ -151,32 +151,3 @@ export async function createPairingToken(
   if (error) return { ok: false };
   return { ok: true, token, expiresAt };
 }
-
-const reviewSchema = z.object({
-  storyId: z.uuid(),
-  status: z.enum(["published", "rejected"]),
-});
-
-/** Publishes or rejects a story. Publishing approves the English text shown with it. */
-export async function reviewStory(input: unknown): Promise<{ ok: boolean }> {
-  await requireAdmin();
-  const parsed = reviewSchema.safeParse(input);
-  if (!parsed.success) return { ok: false };
-  const { storyId, status } = parsed.data;
-  const admin = createAdminClient();
-  if (status === "published") {
-    const { error } = await admin
-      .from("stories")
-      .update({ subtitle_status: "approved" })
-      .eq("id", storyId)
-      .eq("subtitle_status", "draft");
-    if (error) return { ok: false };
-  }
-  const { data, error } = await admin
-    .from("stories")
-    .update({ status })
-    .eq("id", storyId)
-    .select("id");
-  revalidatePath("/[locale]", "layout");
-  return { ok: !error && (data ?? []).length === 1 };
-}

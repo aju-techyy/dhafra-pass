@@ -274,7 +274,6 @@ test("a host redeems a reward by scanning the visitor", async ({ browser }) => {
   await expect(visitor.getByTestId("achievement-first-purchase")).toHaveCount(
     0,
   );
-  await expect(visitor.getByTestId("achievement-five-stories")).toHaveCount(0);
   const code = await visitorCode(visitor);
 
   // Host: scans with the camera.

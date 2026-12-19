@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppHeader } from "@/components/layout/app-header";
 import { formatDay } from "@/lib/format";
+import { canTranslate } from "@/lib/stories/translate";
 
 const UPDATED = "2026-12-19";
 const SECTIONS = [
@@ -48,6 +49,9 @@ export default async function PrivacyPage({
           <section key={key} className="flex flex-col gap-1.5">
             <h2 className="text-lg font-semibold">{t(`${key}.title`)}</h2>
             <p className="leading-relaxed">{t(`${key}.body`)}</p>
+            {key === "where" && canTranslate() && (
+              <p className="leading-relaxed">{t("where.translate")}</p>
+            )}
           </section>
         ))}
         {contact && (

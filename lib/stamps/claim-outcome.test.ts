@@ -17,8 +17,16 @@ describe("readClaimResponse", () => {
         isFirst: true,
         duplicate: false,
         newlyEarned: { collections: [], achievements: [], level: null },
+        story: null,
       },
     });
+  });
+
+  it("reads which story the stamp leads to", () => {
+    const story = { id: "s1", hasAudio: true };
+    expect(
+      readClaimResponse(200, { ok: true, stamp: { id: "s" }, story }, NOW, NOW),
+    ).toMatchObject({ kind: "done", done: { story } });
   });
 
   it("keeps the scan when the problem is ours or temporary", () => {

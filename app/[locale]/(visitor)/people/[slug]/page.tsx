@@ -6,11 +6,12 @@ import { Pill, SampleBadge, YoungBadge } from "@/components/common/badges";
 import { FollowButton } from "@/components/network/follow-button";
 import { MotifIcon } from "@/components/stamp/motifs";
 import { Stamp } from "@/components/stamp/stamp";
-import { StoryContent } from "@/components/stories/story-content";
+import { VisitorStory } from "@/components/stories/visitor-story";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getViewer } from "@/lib/auth/viewer";
 import {
+  getHeardStoryIds,
   getHostProfile,
   getMyLastStampDay,
   getMyRewards,
@@ -28,8 +29,11 @@ import { formatAmount, formatDay } from "@/lib/format";
 
 export default async function HostProfilePage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/people/[slug]">) {
   const { locale, slug } = await params;
+  // Set by "Read <name>'s story" in the stamp moment.
+  const { story: opened } = await searchParams;
   setRequestLocale(locale);
 
   const host = await getHostProfile(slug);
@@ -49,9 +53,16 @@ export default async function HostProfilePage({
     getMyRewards(host.id, viewer?.userId ?? null),
     viewer && canContact ? isFollowing(viewer.userId, host.id) : false,
   ]);
-  const unlocked: UnlockedStory[] | null = lastDay
-    ? await getUnlockedStories(host.id, stories)
-    : null;
+  const [unlocked, heard]: [UnlockedStory[] | null, Set<string>] =
+    viewer && lastDay
+      ? await Promise.all([
+          getUnlockedStories(host.id, stories),
+          getHeardStoryIds(
+            viewer.userId,
+            stories.map((s) => s.id),
+          ),
+        ])
+      : [null, new Set()];
   const name = pick(host.name, locale);
   const otherName = locale === "ar" ? host.name.en : host.name.ar;
   const bio = pick(host.bio, locale);
@@ -167,16 +178,13 @@ export default async function HostProfilePage({
         {unlocked && (
           <ul className="flex flex-col gap-4" data-testid="stories-unlocked">
             {unlocked.map((s) => (
-              <li
+              <VisitorStory
                 key={s.id}
-                className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
-              >
-                <h3 className="flex flex-wrap items-center gap-2 font-semibold">
-                  {pick(s.title, locale)}
-                  {s.isSample && <SampleBadge />}
-                </h3>
-                <StoryContent story={s} />
-              </li>
+                story={s}
+                heard={heard.has(s.id)}
+                startOpen={s.id === opened && !s.audioUrl}
+                counts={viewer?.role === "visitor"}
+              />
             ))}
           </ul>
         )}

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * Following, asking and replying belong to visitors: nobody signed out, no host
+ * Following, asking, replying and hearing stories belong to visitors: nobody signed out, no host
  * phone and no organiser may do it (same idea as host-access.test.ts). The list
  * is read from the code, so actions added later are covered too.
  */
@@ -28,7 +28,8 @@ const OUTSIDERS = [
 ] as const;
 
 const network = await import("@/lib/actions/visitor-network");
-const actions = Object.entries(network) as [
+const stories = await import("@/lib/actions/visitor-stories");
+const actions = Object.entries({ ...network, ...stories }) as [
   string,
   (input?: unknown) => Promise<unknown>,
 ][];
@@ -43,14 +44,14 @@ describe.each(OUTSIDERS)("visitor actions as %s", (_who, viewer) => {
   });
 
   it.each(actions)("%s refuses", async (_name, action) => {
-    for (const input of [undefined, { hostId: ID, enquiryId: ID }])
+    for (const input of [undefined, { hostId: ID, enquiryId: ID, storyId: ID }])
       await expect(action(input)).rejects.toThrow("Not authorised");
     expect(state.secretKeyUsed).toBe(0);
   });
 });
 
 it("finds the actions, and lets a visitor through", async () => {
-  expect(actions.length).toBeGreaterThanOrEqual(4);
+  expect(actions.length).toBeGreaterThanOrEqual(5);
   state.viewer = { userId: ID, role: "visitor" };
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   await expect(

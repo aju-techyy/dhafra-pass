@@ -5,8 +5,8 @@ import { refreshProgress } from "@/lib/data/progress";
 
 /**
  * A visitor collected stamps on a second phone, then opened their kept passport
- * there: move those stamps, used rewards, follows and messages into the kept one
- * and remove the temporary passport.
+ * there: move those stamps, used rewards, follows, messages and heard stories into
+ * the kept one, and remove the temporary passport.
  *
  * Both ids must come from verified sessions of the same browser, and `from` must
  * be an anonymous passport. Nothing is deleted unless everything was moved.
@@ -46,6 +46,7 @@ export async function joinPassports(
 
   await moveRedemptions(admin, from, into);
   await moveNetwork(admin, from, into);
+  await moveListens(admin, from, into);
   await refreshProgress(into);
 
   const { data: names } = await admin
@@ -124,4 +125,23 @@ async function moveNetwork(
       .eq(column, from);
     if (moveError) throw new Error(`joinPassports: ${moveError.message}`);
   }
+}
+
+/** A story counts once, whichever phone it was heard on. */
+async function moveListens(
+  admin: SupabaseClient,
+  from: string,
+  into: string,
+): Promise<void> {
+  const { data, error } = await admin
+    .from("story_listens")
+    .select("story_id, first_listened_at")
+    .eq("visitor_id", from);
+  if (error) throw new Error(`joinPassports: ${error.message}`);
+  if (data.length === 0) return;
+  const { error: moveError } = await admin.from("story_listens").upsert(
+    data.map((l) => ({ ...l, visitor_id: into })),
+    { onConflict: "visitor_id,story_id", ignoreDuplicates: true },
+  );
+  if (moveError) throw new Error(`joinPassports: ${moveError.message}`);
 }

@@ -33,12 +33,14 @@ export function StampMoment({
   needsName,
   isAnonymous,
   newlyEarned,
+  story,
   onCollectAnother,
   synced = false,
   onContinue,
 }: StampMomentProps) {
   const t = useTranslations("claim");
   const tk = useTranslations("keep");
+  const tp = useTranslations("passport");
   const locale = useLocale();
   const reduce = useReducedMotion() ?? false;
   const [askName, setAskName] = useState(needsName);
@@ -155,13 +157,21 @@ export function StampMoment({
               })}
         >
           <Link
-            href={`/people/${stamp.host.slug}#stories`}
+            href={
+              story
+                ? `/people/${stamp.host.slug}?story=${story.id}#story-${story.id}`
+                : `/people/${stamp.host.slug}`
+            }
             className={buttonVariants({
               size: "lg",
               className: "min-h-14 text-base",
             })}
           >
-            {t("readStory", { name })}
+            {!story
+              ? tp("viewHost", { name })
+              : story.hasAudio
+                ? t("listenStory", { name })
+                : t("readStory", { name })}
           </Link>
           {askName ? (
             <NamePrompt

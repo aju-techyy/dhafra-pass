@@ -156,8 +156,10 @@ test("stamps fill collections and unlock achievements", async ({ browser }) => {
     "data-done",
     "false",
   );
-  // Nobody is shown an achievement that can't be earned yet.
-  await expect(page.getByTestId("achievement-five-stories")).toHaveCount(0);
+  // Stamps alone don't count as stories heard.
+  await expect(page.getByTestId("achievement-five-stories")).toContainText(
+    "0 of 5",
+  );
 
   await page.goto("/ar/collections");
   await expect(page.getByText("حفظة الحكايات")).toBeVisible();
@@ -339,6 +341,19 @@ test("a kept passport opens on a second phone and takes its stamps along", async
     .single();
   expect(askError).toBeNull();
 
+  // Both phones heard the same story; the second one also heard another.
+  const { data: tales } = await admin
+    .from("stories")
+    .select("id")
+    .eq("is_sample", true)
+    .limit(2);
+  const heard = await admin.from("story_listens").insert([
+    { visitor_id: id, story_id: tales![0].id },
+    { visitor_id: otherId, story_id: tales![0].id },
+    { visitor_id: otherId, story_id: tales![1].id },
+  ]);
+  expect(heard.error).toBeNull();
+
   // A link nobody asked for on this phone must not replace its passport.
   await page2.goto(await openLink());
   await expect(page2).toHaveURL(/\/en\/me\?problem=browser/);
@@ -367,6 +382,12 @@ test("a kept passport opens on a second phone and takes its stamps along", async
     .eq("visitor_id", id)
     .order("round");
   expect(rounds).toEqual([{ round: 1 }, { round: 2 }]);
+
+  // The stories heard came along, each counted once.
+  await page2.goto("/en/achievements");
+  await expect(page2.getByTestId("achievement-five-stories")).toContainText(
+    "2 of 5",
+  );
 
   // The follow and the conversation came along.
   await page2.goto("/en/people");

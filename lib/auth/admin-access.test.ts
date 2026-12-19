@@ -37,14 +37,18 @@ const OUTSIDERS = [
 ] as const;
 
 const data = await import("@/lib/data/admin");
-const actions = await import("@/lib/actions/admin-hosts");
+const modules = [
+  data,
+  await import("@/lib/data/admin-stories"),
+  await import("@/lib/actions/admin-hosts"),
+  await import("@/lib/actions/admin-stories"),
+];
 type AnyFunction = (...args: unknown[]) => Promise<unknown>;
-const functions = Object.entries({ ...data, ...actions } as Record<
-  string,
-  unknown
->).filter(
-  (entry): entry is [string, AnyFunction] => typeof entry[1] === "function",
-);
+const functions = modules
+  .flatMap((m) => Object.entries(m as Record<string, unknown>))
+  .filter(
+    (entry): entry is [string, AnyFunction] => typeof entry[1] === "function",
+  );
 
 const CONSOLE = join(process.cwd(), "app/[locale]/admin/(console)");
 const pages = readdirSync(CONSOLE, { recursive: true, encoding: "utf8" })
@@ -79,8 +83,8 @@ describe.each(OUTSIDERS)("admin access as %s", (_who, viewer) => {
 });
 
 it("finds the pages and functions, and lets an admin through", async () => {
-  expect(pages.length).toBeGreaterThanOrEqual(4);
-  expect(functions.length).toBeGreaterThanOrEqual(7);
+  expect(pages.length).toBeGreaterThanOrEqual(6);
+  expect(functions.length).toBeGreaterThanOrEqual(15);
   state.viewer = { userId: ID, role: "admin" };
   await expect(data.listHosts()).rejects.toThrow("secret key used");
 });

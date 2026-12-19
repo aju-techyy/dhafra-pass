@@ -58,6 +58,14 @@ export default async function AdminConsoleLayout({
               {t("navHosts")}
             </Link>
           </li>
+          <li>
+            <Link
+              href="/admin/stories"
+              className="inline-flex min-h-touch items-center px-3 text-sm font-medium"
+            >
+              {t("storiesTitle")}
+            </Link>
+          </li>
         </ul>
       </nav>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6">

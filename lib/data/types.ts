@@ -56,6 +56,11 @@ export type OfferingKind = "product" | "experience" | "service";
 
 export type StoryStatus = "pending" | "published" | "rejected";
 
+/** The English text: none, waiting for a person to approve it, or approved. */
+export type SubtitleStatus = "none" | "draft" | "approved";
+
+export type HostStatus = "pending" | "approved" | "suspended";
+
 /** A story with its content and status, for its host and for organisers. */
 export type ReviewStory = {
   id: string;
@@ -66,6 +71,14 @@ export type ReviewStory = {
   audioUrl: string | null;
   transcriptAr: string | null;
   subtitleEn: string | null;
+  subtitleStatus: SubtitleStatus;
+  /** The English started as a machine translation. */
+  translated: boolean;
+};
+
+/** For the organisers' review screen: whose story it is as well. */
+export type AdminStory = ReviewStory & {
+  host: { id: string; name: Bilingual; status: HostStatus } | null;
 };
 
 export function pick(text: Bilingual, locale: string): string {

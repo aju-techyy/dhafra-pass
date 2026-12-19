@@ -57,6 +57,8 @@ const PRIVATE = [
   "/admin",
   "/admin/hosts",
   "/admin/hosts/new",
+  "/admin/stories",
+  "/admin/stories/new",
   "/host",
   "/host/stamp",
   "/host/scan",

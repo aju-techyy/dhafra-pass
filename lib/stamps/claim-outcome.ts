@@ -9,6 +9,8 @@ export type ClaimDone = {
   needsName: boolean;
   isAnonymous: boolean;
   newlyEarned: NewlyEarned;
+  /** The host's story this stamp leads to; null if they have none yet. */
+  story: { id: string; hasAudio: boolean } | null;
 };
 
 export type ClaimOutcome =
@@ -43,6 +45,7 @@ export function readClaimResponse(
   const b = (body ?? {}) as Record<string, unknown>;
   if (status === 200 && b.ok === true && b.stamp) {
     const earned = b.newlyEarned as Partial<NewlyEarned> | undefined;
+    const story = b.story as Partial<ClaimDone["story"]> | undefined;
     return {
       kind: "done",
       done: {
@@ -56,6 +59,9 @@ export function readClaimResponse(
           achievements: earned?.achievements ?? [],
           level: earned?.level ?? null,
         },
+        story: story?.id
+          ? { id: story.id, hasAudio: story.hasAudio === true }
+          : null,
       },
     };
   }

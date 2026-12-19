@@ -162,6 +162,19 @@ async function loadProgressStamps(
   });
 }
 
+/** How many different stories this visitor has heard or read. */
+async function countListens(
+  db: SupabaseClient,
+  visitorId: string,
+): Promise<number> {
+  const { count, error } = await db
+    .from("story_listens")
+    .select("story_id", { count: "exact", head: true })
+    .eq("visitor_id", visitorId);
+  if (error) throw new Error(`countListens: ${error.message}`);
+  return count ?? 0;
+}
+
 export type EarnedNow = {
   collections: EarnedCollection[];
   achievements: EarnedAchievement[];
@@ -175,26 +188,24 @@ export async function recordProgress(
   admin: SupabaseClient,
   visitorId: string,
 ): Promise<EarnedNow> {
-  const [defs, stamps, hadCollections, hadAchievements] = await Promise.all([
-    loadDefinitions(admin),
-    loadProgressStamps(admin, visitorId),
-    admin
-      .from("visitor_collections")
-      .select("collection_id")
-      .eq("visitor_id", visitorId),
-    admin
-      .from("visitor_achievements")
-      .select("achievement_id")
-      .eq("visitor_id", visitorId),
-  ]);
+  const [defs, stamps, storiesHeard, hadCollections, hadAchievements] =
+    await Promise.all([
+      loadDefinitions(admin),
+      loadProgressStamps(admin, visitorId),
+      countListens(admin, visitorId),
+      admin
+        .from("visitor_collections")
+        .select("collection_id")
+        .eq("visitor_id", visitorId),
+      admin
+        .from("visitor_achievements")
+        .select("achievement_id")
+        .eq("visitor_id", visitorId),
+    ]);
   const readError = hadCollections.error ?? hadAchievements.error;
   if (readError) throw new Error(`recordProgress: ${readError.message}`);
 
-  // Story listens aren't recorded yet (Phase 5).
-  const input: ProgressInput = {
-    stamps,
-    storiesHeard: 0,
-  };
+  const input: ProgressInput = { stamps, storiesHeard };
   const collections = newlyComplete(
     defs.collections,
     (hadCollections.data ?? []).map((r) => str(r.collection_id)),
@@ -300,17 +311,19 @@ export async function getMyProgress(
 ): Promise<MyProgress> {
   try {
     const supabase = await createClient();
-    const [defs, mineCollections, mineAchievements] = await Promise.all([
-      loadDefinitions(supabase),
-      supabase
-        .from("visitor_collections")
-        .select("collection_id, completed_at")
-        .eq("visitor_id", userId),
-      supabase
-        .from("visitor_achievements")
-        .select("achievement_id, earned_at")
-        .eq("visitor_id", userId),
-    ]);
+    const [defs, storiesHeard, mineCollections, mineAchievements] =
+      await Promise.all([
+        loadDefinitions(supabase),
+        countListens(supabase, userId),
+        supabase
+          .from("visitor_collections")
+          .select("collection_id, completed_at")
+          .eq("visitor_id", userId),
+        supabase
+          .from("visitor_achievements")
+          .select("achievement_id, earned_at")
+          .eq("visitor_id", userId),
+      ]);
     const error = mineCollections.error ?? mineAchievements.error;
     if (error) throw new Error(error.message);
 
@@ -334,7 +347,7 @@ export async function getMyProgress(
         isYoung: s.host.isYoung,
         eventSlug: s.event?.slug ?? null,
       })),
-      storiesHeard: 0,
+      storiesHeard,
     };
     // Once earned, always earned (even if a rule changes later).
     const settle = (p: RuleProgress, date: string | null): RuleProgress =>
