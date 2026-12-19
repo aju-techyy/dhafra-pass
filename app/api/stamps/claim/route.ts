@@ -73,23 +73,26 @@ export async function POST(request: Request) {
     return NextResponse.json(result, { status: STATUS[result.error] });
   }
 
-  const [{ data: row }, { count: totalStamps }, { data: profile }] =
-    await Promise.all([
-      admin
-        .from("stamps")
-        .select(STAMP_VIEW_SELECT)
-        .eq("id", result.stamp.id)
-        .single(),
-      admin
-        .from("stamps")
-        .select("id", { count: "exact", head: true })
-        .eq("visitor_id", user.id),
-      admin
-        .from("profiles")
-        .select("display_name")
-        .eq("id", user.id)
-        .maybeSingle(),
-    ]);
+  const readStamp = () =>
+    admin
+      .from("stamps")
+      .select(STAMP_VIEW_SELECT)
+      .eq("id", result.stamp.id)
+      .single();
+  const [first, { count: totalStamps }, { data: profile }] = await Promise.all([
+    readStamp(),
+    admin
+      .from("stamps")
+      .select("id", { count: "exact", head: true })
+      .eq("visitor_id", user.id),
+    admin
+      .from("profiles")
+      .select("display_name")
+      .eq("id", user.id)
+      .maybeSingle(),
+  ]);
+  // The stamp is saved by now, so a hiccup here must not look like a failure.
+  const row = first.data ?? (await readStamp()).data;
   const stamp = mapStampView(row);
 
   return NextResponse.json({

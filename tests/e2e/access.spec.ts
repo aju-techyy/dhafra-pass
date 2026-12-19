@@ -73,6 +73,7 @@ const PRIVATE = [
 test("signed out: typing a private address leads to sign-in or the start page", async ({
   page,
 }) => {
+  test.setTimeout(90_000); // about 20 pages, one after the other
   for (const path of [...PRIVATE, `/admin/hosts/${hostId}`]) {
     await page.goto(`/en${path}`);
     await expect(page).toHaveURL(

@@ -200,6 +200,32 @@ test("a visitor follows a host and finds them under their people", async ({
   await ctx.close();
 });
 
+test("a tap on Follow before the page has finished loading still counts", async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const host = await makeHost("Early");
+  const ctx = await browser.newContext({
+    ...test.info().project.use,
+    serviceWorkers: "block", // so the scripts below really come from the network
+  });
+  const page = await ctx.newPage();
+  await startPassport(page, `${PREFIX} Early`);
+
+  // Weak signal: the page is on screen, its scripts are still on the way.
+  let arrive = () => {};
+  const arrived = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await arrived;
+    await route.continue();
+  });
+  await page.goto(`/en/people/${host.slug}`, { waitUntil: "commit" });
+  await page.getByRole("button", { name: "Follow", exact: true }).click();
+  arrive();
+  await expect(page.getByRole("button", { name: "Following" })).toBeVisible();
+  await ctx.close();
+});
+
 test("a question, the host's reply, and the visitor sees it", async ({
   browser,
 }) => {
