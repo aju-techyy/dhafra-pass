@@ -1,10 +1,11 @@
 import "server-only";
 
 import { z } from "zod";
+import { rewardProgress, type RewardProgress } from "@/lib/rewards/progress";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { HOST_SUMMARY_SELECT, mapHostSummary } from "./mappers";
-import type { Bilingual, HostSummary } from "./types";
+import type { Bilingual, HostSummary, OfferingKind } from "./types";
 
 export type HostProfile = HostSummary & {
   bio: Bilingual;
@@ -29,7 +30,7 @@ const slugSchema = z
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   .max(80);
 
-function photoUrl(path: unknown): string | null {
+export function photoUrl(path: unknown): string | null {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (typeof path !== "string" || !path || !base) return null;
   return `${base}/storage/v1/object/public/host-photos/${encodeURIComponent(path)}`;
@@ -136,4 +137,90 @@ export async function getUnlockedStories(
       };
     }),
   );
+}
+
+export type OfferingView = {
+  id: string;
+  title: Bilingual;
+  description: Bilingual;
+  kind: OfferingKind;
+  priceAed: number | null;
+  isSample: boolean;
+};
+
+/** What this host offers, for their public profile. */
+export async function getOfferings(hostId: string): Promise<OfferingView[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("offerings")
+    .select(
+      "id, kind, title_en, title_ar, description_en, description_ar, price_aed, is_sample",
+    )
+    .eq("host_id", hostId)
+    .eq("active", true)
+    .order("created_at");
+  if (error) throw new Error(`getOfferings: ${error.message}`);
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    title: { en: r.title_en, ar: r.title_ar },
+    description: { en: r.description_en ?? "", ar: r.description_ar ?? "" },
+    kind: r.kind as OfferingKind,
+    priceAed: r.price_aed === null ? null : Number(r.price_aed),
+    isSample: r.is_sample === true,
+  }));
+}
+
+export type RewardView = {
+  id: string;
+  title: Bilingual;
+  isSample: boolean;
+} & RewardProgress;
+
+/** This host's rewards and how far the viewer is (RLS: own stamps and redemptions). */
+export async function getMyRewards(
+  hostId: string,
+  userId: string | null,
+): Promise<RewardView[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("rewards")
+    .select("id, title_en, title_ar, stamps_required, is_sample")
+    .eq("host_id", hostId)
+    .eq("active", true)
+    .order("stamps_required");
+  if (error) throw new Error(`getMyRewards: ${error.message}`);
+  const rewards = data ?? [];
+  if (rewards.length === 0) return [];
+
+  let stampDays = 0;
+  let redeemed: string[] = [];
+  if (userId) {
+    const [stamps, redemptions] = await Promise.all([
+      supabase
+        .from("stamps")
+        .select("id", { count: "exact", head: true })
+        .eq("visitor_id", userId)
+        .eq("host_id", hostId),
+      supabase
+        .from("redemptions")
+        .select("reward_id")
+        .eq("visitor_id", userId)
+        .in(
+          "reward_id",
+          rewards.map((r) => r.id),
+        ),
+    ]);
+    stampDays = stamps.count ?? 0; // one stamp per host per day
+    redeemed = (redemptions.data ?? []).map((r) => String(r.reward_id));
+  }
+  return rewards.map((r) => ({
+    id: r.id,
+    title: { en: r.title_en, ar: r.title_ar },
+    isSample: r.is_sample === true,
+    ...rewardProgress(
+      r.stamps_required,
+      stampDays,
+      redeemed.filter((id) => id === r.id).length,
+    ),
+  }));
 }

@@ -31,7 +31,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           {t("start")}
         </Link>
       </main>
-      <footer className="mx-auto flex w-full max-w-3xl gap-6 px-4 pb-6">
+      <footer className="mx-auto flex w-full max-w-3xl flex-wrap gap-x-6 px-4 pb-6">
+        <Link
+          href="/host/apply"
+          className="inline-flex min-h-touch items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+        >
+          {t("becomeHost")}
+        </Link>
         <Link
           href="/admin/login"
           className="inline-flex min-h-touch items-center text-sm text-muted-foreground underline-offset-4 hover:underline"

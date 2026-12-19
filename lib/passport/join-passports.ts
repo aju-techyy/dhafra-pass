@@ -5,10 +5,11 @@ import { refreshProgress } from "@/lib/data/progress";
 
 /**
  * A visitor collected stamps on a second phone, then opened their kept passport
- * there: move those stamps into it and remove the temporary passport.
+ * there: move those stamps and used rewards into the kept one
+ * and remove the temporary passport.
  *
  * Both ids must come from verified sessions of the same browser, and `from` must
- * be an anonymous passport. Nothing is deleted unless every stamp was moved.
+ * be an anonymous passport. Nothing is deleted unless everything was moved.
  */
 export async function joinPassports(
   admin: SupabaseClient,
@@ -41,8 +42,10 @@ export async function joinPassports(
       .in("id", move)
       .eq("visitor_id", from);
     if (error) throw new Error(`joinPassports: ${error.message}`);
-    await refreshProgress(into);
   }
+
+  await moveRedemptions(admin, from, into);
+  await refreshProgress(into);
 
   const { data: names } = await admin
     .from("profiles")
@@ -59,4 +62,33 @@ export async function joinPassports(
 
   const { error } = await admin.auth.admin.deleteUser(from);
   if (error) throw new Error(`joinPassports: ${error.message}`);
+}
+
+/** Rewards already handed out stay used: they join as the next rounds. */
+async function moveRedemptions(
+  admin: SupabaseClient,
+  from: string,
+  into: string,
+): Promise<void> {
+  const { data, error } = await admin
+    .from("redemptions")
+    .select("id, reward_id, visitor_id")
+    .in("visitor_id", [from, into])
+    .order("round");
+  if (error) throw new Error(`joinPassports: ${error.message}`);
+  const rows = data ?? [];
+  const rounds = new Map<string, number>();
+  for (const r of rows)
+    if (r.visitor_id === into)
+      rounds.set(r.reward_id, (rounds.get(r.reward_id) ?? 0) + 1);
+  for (const r of rows) {
+    if (r.visitor_id !== from) continue;
+    const round = (rounds.get(r.reward_id) ?? 0) + 1;
+    rounds.set(r.reward_id, round);
+    const { error: moveError } = await admin
+      .from("redemptions")
+      .update({ visitor_id: into, round })
+      .eq("id", r.id);
+    if (moveError) throw new Error(`joinPassports: ${moveError.message}`);
+  }
 }

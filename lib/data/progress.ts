@@ -190,11 +190,10 @@ export async function recordProgress(
   const readError = hadCollections.error ?? hadAchievements.error;
   if (readError) throw new Error(`recordProgress: ${readError.message}`);
 
-  // Story listens (Phase 5) and purchases (Phase 3) aren't recorded yet.
+  // Story listens aren't recorded yet (Phase 5).
   const input: ProgressInput = {
     stamps,
     storiesHeard: 0,
-    confirmedPurchases: 0,
   };
   const collections = newlyComplete(
     defs.collections,
@@ -336,7 +335,6 @@ export async function getMyProgress(
         eventSlug: s.event?.slug ?? null,
       })),
       storiesHeard: 0,
-      confirmedPurchases: 0,
     };
     // Once earned, always earned (even if a rule changes later).
     const settle = (p: RuleProgress, date: string | null): RuleProgress =>

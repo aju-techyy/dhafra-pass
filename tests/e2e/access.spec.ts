@@ -59,6 +59,13 @@ const PRIVATE = [
   "/admin/hosts/new",
   "/host",
   "/host/stamp",
+  "/host/scan",
+  "/host/visitors",
+  "/host/manage",
+  "/host/manage/profile",
+  "/host/manage/offerings",
+  "/host/manage/rewards",
+  "/host/manage/stories",
 ];
 
 test("signed out: typing a private address leads to sign-in or the start page", async ({
@@ -70,7 +77,13 @@ test("signed out: typing a private address leads to sign-in or the start page", 
       path.startsWith("/admin") ? /\/en\/admin\/login/ : /\/en$/,
     );
   }
-  for (const path of ["passport", "collections", "achievements", "me"]) {
+  for (const path of [
+    "passport",
+    "collections",
+    "achievements",
+    "me",
+    "me/code",
+  ]) {
     await page.goto(`/en/${path}`);
     await expect(page).toHaveURL(/\/en\/start$/);
   }
@@ -79,6 +92,7 @@ test("signed out: typing a private address leads to sign-in or the start page", 
 test("a visitor gets no admin data, in the page or in its raw data", async ({
   page,
 }) => {
+  test.setTimeout(120_000); // every private page, asked for in three ways
   await page.goto("/en/start");
   await page.getByLabel("Your name").fill(VISITOR);
   await page.getByRole("button", { name: "Start my passport" }).click();

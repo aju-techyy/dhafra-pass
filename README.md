@@ -13,6 +13,10 @@ Built by team **2Stacked** for the Tatweer Hackathon, Edition 2 (Track 2: Commun
 3. Visitor scans it (in-app scanner, the phone camera, or by typing the code under the QR). The server checks the code's HMAC and time window, so a screenshot stops working within about a minute.
 4. The stamp lands in the passport and the host's story unlocks, along with any collection, achievement or level it completes.
 
+5. The visitor shows **their** code (Me → Show my code). The host taps **Scan visitor** to hand over a reward the visitor has earned ("3 stamps for a free karak"), so people have a reason to come back.
+
+**Becoming a host:** an organiser adds the host, or the host (or a family member) applies at `/host/apply` and waits for approval. The organiser then pairs the host's phone with a QR shown in person (one-time, 15 minutes) or a link sent by WhatsApp (one-time, 24 hours). Hosts manage their own photo, offerings, rewards and voice stories; every new story waits until an organiser publishes it.
+
 **Without signal:** the host's stamp screen opens and keeps rotating offline. A visitor's scan is saved on their phone, shown as "Waiting to sync", and added when the phone is back online (within 24 hours, at most 5 a day, marked "Synced later").
 
 ## Stack
@@ -48,6 +52,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 4. `supabase/migrations/0004_heartbeat.sql`
 5. `supabase/seed.sql` (towns, categories, events, **sample** hosts and stories)
 6. `supabase/migrations/0005_progress.sql` (collections and achievements, with their data)
+7. `supabase/migrations/0006_host_tools.sql` (offerings, rewards, applications)
+8. `supabase/migrations/0007_sample_hosts.sql` (11 more **sample** hosts, and **sample** offerings and rewards; the result lists every category and town with "ok")
 
 All files are safe to re-run. Then create an organiser account in Authentication → Users → Add user (auto-confirm) and make it an admin:
 
@@ -73,19 +79,23 @@ A passport starts with one tap and no sign-up. To open it on another phone, the 
 
 ## Scripts
 
-| Command                                                 | What it does                                                                                                                                                                                            |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                           | Development server                                                                                                                                                                                      |
-| `npm run build` / `npm start`                           | Production build / serve                                                                                                                                                                                |
-| `npm run lint` · `npm run typecheck` · `npm run format` | Code quality                                                                                                                                                                                            |
-| `npm test`                                              | Unit tests (stamp codes, claim rules, progress engine, offline rules)                                                                                                                                   |
-| `npm run test:e2e`                                      | Browser tests (core loop, collections, offline, second phone) against the Supabase project in `.env.local` (creates and deletes its own test users/host). First time: `npx playwright install chromium` |
+| Command                                                 | What it does                                                                                                                                                                                                                      |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                           | Development server                                                                                                                                                                                                                |
+| `npm run build` / `npm start`                           | Production build / serve                                                                                                                                                                                                          |
+| `npm run lint` · `npm run typecheck` · `npm run format` | Code quality                                                                                                                                                                                                                      |
+| `npm test`                                              | Unit tests (stamp and visitor codes, claim rules, progress engine, rewards, amounts, host and admin access)                                                                                                                       |
+| `npm run test:e2e`                                      | Browser tests (core loop, collections, offline, second phone, host tools, applications) against the Supabase project in `.env.local` (creates and deletes its own test users/host). First time: `npx playwright install chromium` |
 
 ## Security model (short)
 
 - Row-level security on every table; the browser key can't read host secrets, story transcripts, other visitors' stamps or pairing tokens, and can't change roles.
 - Stamps, host secrets, pairing and admin writes go through server code that checks the caller first.
 - Collections and achievements are worked out and stored by the server; visitors can only read their own.
+- Every host and admin page, data function and action checks the caller itself; `host-access.test.ts` and `admin-access.test.ts` run all of them as outsiders.
+- A visitor's code is signed by the server. Rewards are redeemed only by server code, after checking the signature, that the phone manages an approved host, that the stamps are there, and that it isn't a host's own account.
+- An applicant's WhatsApp number is in its own table that browsers can't read.
+- Uploaded photos and recordings are checked by their content, and recordings play only through short-lived signed links.
 - A sign-in link never replaces the passport on a phone that didn't ask for it.
 - Stamp codes: HMAC-SHA256 per host, 30 s steps, accepted window −2/+1 steps; one stamp per visitor per host per day (Asia/Dubai); 20 claims / 10 min rate limit.
 

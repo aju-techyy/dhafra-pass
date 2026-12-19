@@ -19,6 +19,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Cache Components is off on purpose: every page here depends on the
   // visitor's session cookie, so static shells add complexity for no gain.
+  // Photos and voice notes are sent to server actions (limits: lib/media/limits.ts).
+  // Vercel itself stops at 4.5 MB.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   turbopack: {
     rules: {
       "*.css": {

@@ -74,7 +74,11 @@ function protectedRedirect(
   const locale = match[1];
   const rest = pathname.slice(match[0].length) || "/";
 
-  if (rest.startsWith("/host") && !rest.startsWith("/host/pair/")) {
+  if (
+    rest.startsWith("/host") &&
+    rest !== "/host/apply" &&
+    !rest.startsWith("/host/pair/")
+  ) {
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
   }
   if (rest.startsWith("/admin") && rest !== "/admin/login") {

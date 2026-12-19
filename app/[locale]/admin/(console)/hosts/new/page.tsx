@@ -16,7 +16,7 @@ export default async function NewHostPage({
   return (
     <>
       <h1 className="text-title font-bold">{t("newHostTitle")}</h1>
-      <HostForm towns={options.towns} categories={options.categories} />
+      <HostForm options={options} />
     </>
   );
 }

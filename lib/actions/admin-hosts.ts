@@ -1,9 +1,16 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import {
+  fieldErrors,
+  freeSlug,
+  hostFieldsShape,
+  readHostFields,
+  setCategories,
+  type FieldErrorCode,
+} from "@/lib/hosts/host-fields";
 import {
   hashPairingToken,
   newPairingToken,
@@ -11,32 +18,13 @@ import {
 } from "@/lib/pairing/tokens";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const clean = (max: number) =>
-  z
-    .string()
-    .transform((s) =>
-      s
-        .normalize("NFC")
-        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
-        .trim(),
-    )
-    .pipe(z.string().max(max));
-
 const hostSchema = z
   .object({
+    ...hostFieldsShape,
+    nameEn: hostFieldsShape.nameEn.pipe(z.string().min(1)),
+    nameAr: hostFieldsShape.nameAr.pipe(z.string().min(1)),
     hostId: z.union([z.uuid(), z.literal("")]),
-    nameEn: clean(80).pipe(z.string().min(1)),
-    nameAr: clean(80).pipe(z.string().min(1)),
-    bioEn: clean(1000),
-    bioAr: clean(1000),
-    townId: z.uuid(),
-    categoryIds: z.array(z.uuid()).min(1).max(6),
-    isYoung: z.boolean(),
     approved: z.boolean(),
-    storyTitleEn: clean(120),
-    storyTitleAr: clean(120),
-    storyTextAr: clean(5000),
-    storyTextEn: clean(5000),
   })
   .superRefine((v, ctx) => {
     const anyStory =
@@ -48,32 +36,10 @@ const hostSchema = z
 
 export type HostFormState = {
   ok: boolean;
-  errors?: Partial<
-    Record<
-      | "nameEn"
-      | "nameAr"
-      | "bioEn"
-      | "bioAr"
-      | "townId"
-      | "categoryIds"
-      | "story"
-      | "form",
-      "required" | "tooLong" | "categories" | "story" | "generic"
-    >
-  >;
+  errors?: Partial<Record<string, FieldErrorCode>>;
   hostId?: string;
   savedAt?: number;
 };
-
-function slugBase(nameEn: string): string {
-  const base = nameEn
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-  return base || "host";
-}
 
 export async function saveHost(
   _prev: HostFormState,
@@ -82,35 +48,11 @@ export async function saveHost(
   const viewer = await requireAdmin();
 
   const parsed = hostSchema.safeParse({
+    ...readHostFields(formData),
     hostId: String(formData.get("hostId") ?? ""),
-    nameEn: String(formData.get("nameEn") ?? ""),
-    nameAr: String(formData.get("nameAr") ?? ""),
-    bioEn: String(formData.get("bioEn") ?? ""),
-    bioAr: String(formData.get("bioAr") ?? ""),
-    townId: String(formData.get("townId") ?? ""),
-    categoryIds: formData.getAll("categoryIds").map(String),
-    isYoung: formData.get("isYoung") === "on",
     approved: formData.get("approved") === "on",
-    storyTitleEn: String(formData.get("storyTitleEn") ?? ""),
-    storyTitleAr: String(formData.get("storyTitleAr") ?? ""),
-    storyTextAr: String(formData.get("storyTextAr") ?? ""),
-    storyTextEn: String(formData.get("storyTextEn") ?? ""),
   });
-
-  if (!parsed.success) {
-    const errors: HostFormState["errors"] = {};
-    for (const issue of parsed.error.issues) {
-      const field = String(issue.path[0] ?? "form") as keyof NonNullable<
-        HostFormState["errors"]
-      >;
-      if (errors[field]) continue;
-      if (field === "categoryIds") errors[field] = "categories";
-      else if (field === "story") errors[field] = "story";
-      else if (issue.code === "too_big") errors[field] = "tooLong";
-      else errors[field] = "required";
-    }
-    return { ok: false, errors };
-  }
+  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
 
   const v = parsed.data;
   const admin = createAdminClient();
@@ -129,30 +71,21 @@ export async function saveHost(
     const { error } = await admin.from("hosts").update(fields).eq("id", hostId);
     if (error) return { ok: false, errors: { form: "generic" } };
   } else {
-    let slug = slugBase(v.nameEn);
-    const { data: taken } = await admin
-      .from("hosts")
-      .select("id")
-      .eq("slug", slug)
-      .maybeSingle();
-    if (taken) slug = `${slug}-${randomBytes(2).toString("hex")}`;
     const { data, error } = await admin
       .from("hosts")
-      .insert({ ...fields, slug, is_sample: false, created_by: viewer.userId })
+      .insert({
+        ...fields,
+        slug: await freeSlug(admin, v.nameEn),
+        is_sample: false,
+        created_by: viewer.userId,
+      })
       .select("id")
       .single();
     if (error || !data) return { ok: false, errors: { form: "generic" } };
     hostId = data.id;
   }
 
-  // Categories: replace the set.
-  await admin.from("host_categories").delete().eq("host_id", hostId);
-  const { error: catError } = await admin
-    .from("host_categories")
-    .insert(
-      v.categoryIds.map((category_id) => ({ host_id: hostId, category_id })),
-    );
-  if (catError)
+  if (!(await setCategories(admin, hostId, v.categoryIds)))
     return { ok: false, errors: { categoryIds: "categories" }, hostId };
 
   // Optional story in the host's own words (organiser/family typed it in).
@@ -192,16 +125,21 @@ export async function setHostStatus(input: unknown): Promise<{ ok: boolean }> {
   return { ok: !error };
 }
 
-/** One-time pairing token (15 min). Only its hash is stored; the raw token goes into the QR. */
+/**
+ * One-time pairing token: 15 min for a QR shown in person, 24 h for a link sent
+ * by message. Only its hash is stored; the raw token goes into the QR or link.
+ */
 export async function createPairingToken(
   input: unknown,
 ): Promise<{ ok: true; token: string; expiresAt: number } | { ok: false }> {
   const viewer = await requireAdmin();
-  const parsed = z.object({ hostId: z.uuid() }).safeParse(input);
+  const parsed = z
+    .object({ hostId: z.uuid(), via: z.enum(["qr", "link"]) })
+    .safeParse(input);
   if (!parsed.success) return { ok: false };
 
   const token = newPairingToken();
-  const expiresAt = Date.now() + PAIRING_TTL_MS;
+  const expiresAt = Date.now() + PAIRING_TTL_MS[parsed.data.via];
   const { error } = await createAdminClient()
     .from("pairing_tokens")
     .insert({
@@ -212,4 +150,33 @@ export async function createPairingToken(
     });
   if (error) return { ok: false };
   return { ok: true, token, expiresAt };
+}
+
+const reviewSchema = z.object({
+  storyId: z.uuid(),
+  status: z.enum(["published", "rejected"]),
+});
+
+/** Publishes or rejects a story. Publishing approves the English text shown with it. */
+export async function reviewStory(input: unknown): Promise<{ ok: boolean }> {
+  await requireAdmin();
+  const parsed = reviewSchema.safeParse(input);
+  if (!parsed.success) return { ok: false };
+  const { storyId, status } = parsed.data;
+  const admin = createAdminClient();
+  if (status === "published") {
+    const { error } = await admin
+      .from("stories")
+      .update({ subtitle_status: "approved" })
+      .eq("id", storyId)
+      .eq("subtitle_status", "draft");
+    if (error) return { ok: false };
+  }
+  const { data, error } = await admin
+    .from("stories")
+    .update({ status })
+    .eq("id", storyId)
+    .select("id");
+  revalidatePath("/[locale]", "layout");
+  return { ok: !error && (data ?? []).length === 1 };
 }

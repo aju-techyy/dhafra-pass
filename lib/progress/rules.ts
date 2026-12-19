@@ -22,7 +22,6 @@ export const ruleSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("curated"), min }),
   z.object({ type: z.literal("stories_heard"), min }),
-  z.object({ type: z.literal("confirmed_purchases"), min }),
   z.object({ type: z.literal("events_attended"), min }),
   z.object({ type: z.literal("young_hosts"), min }),
   z.object({ type: z.literal("category_count"), min }),

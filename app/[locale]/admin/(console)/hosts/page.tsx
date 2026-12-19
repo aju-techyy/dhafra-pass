@@ -10,12 +10,25 @@ import { HostRowActions } from "./host-row-actions";
 
 export default async function AdminHostsPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/admin/hosts">) {
   const { locale } = await params;
+  const onlyPending = (await searchParams).status === "pending";
   setRequestLocale(locale);
   if (!(await isAdmin())) return null;
   const t = await getTranslations("admin");
-  const hosts = await listHosts();
+  const all = await listHosts();
+  const pending = all.filter((h) => h.status === "pending");
+  const hosts = onlyPending ? pending : all;
+  const filters = [
+    ["/admin/hosts", t("filterAll"), all.length, !onlyPending],
+    [
+      "/admin/hosts?status=pending",
+      t("statPendingHosts"),
+      pending.length,
+      onlyPending,
+    ],
+  ] as const;
 
   return (
     <>
@@ -33,8 +46,27 @@ export default async function AdminHostsPage({
         </Link>
       </div>
 
+      <nav aria-label={t("hostsTitle")} className="flex flex-wrap gap-2">
+        {filters.map(([href, label, count, active]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={buttonVariants({
+              variant: active ? "default" : "outline",
+              size: "lg",
+              className: "min-h-touch px-4",
+            })}
+          >
+            {label} · {count}
+          </Link>
+        ))}
+      </nav>
+
       {hosts.length === 0 ? (
-        <p className="text-muted-foreground">{t("noHosts")}</p>
+        <p className="text-muted-foreground">
+          {onlyPending ? t("nonePending") : t("noHosts")}
+        </p>
       ) : (
         <ul
           className="flex flex-col divide-y rounded-2xl bg-card ring-1 ring-border"
@@ -69,12 +101,27 @@ export default async function AdminHostsPage({
                   >
                     {t(`status.${h.status}`)}
                   </span>
+                  {h.phone && (
+                    <>
+                      {" · "}
+                      <bdi dir="ltr">+{h.phone}</bdi>
+                    </>
+                  )}
                 </p>
+                {h.storiesToReview > 0 && (
+                  <Link
+                    href={`/admin/hosts/${h.id}`}
+                    className="inline-flex min-h-touch items-center self-start text-sm font-semibold underline underline-offset-4"
+                  >
+                    {t("storiesWaiting", { count: h.storiesToReview })}
+                  </Link>
+                )}
               </div>
               <HostRowActions
                 hostId={h.id}
                 name={pick(h.name, locale)}
                 status={h.status}
+                phone={h.phone}
               />
             </li>
           ))}

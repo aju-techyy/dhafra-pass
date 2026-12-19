@@ -15,7 +15,6 @@ export type ProgressStamp = {
 export type ProgressInput = {
   stamps: ProgressStamp[];
   storiesHeard: number;
-  confirmedPurchases: number;
 };
 
 export type RuleContext = {
@@ -38,7 +37,7 @@ function distinct<T>(values: T[]): number {
 
 function measure(
   rule: Rule,
-  { stamps, storiesHeard, confirmedPurchases }: ProgressInput,
+  { stamps, storiesHeard }: ProgressInput,
   context: RuleContext,
 ): { count: number; target: number } {
   switch (rule.type) {
@@ -86,8 +85,6 @@ function measure(
     }
     case "stories_heard":
       return { count: storiesHeard, target: rule.min };
-    case "confirmed_purchases":
-      return { count: confirmedPurchases, target: rule.min };
     case "events_attended":
       return {
         count: distinct(stamps.map((s) => s.eventSlug).filter(Boolean)),

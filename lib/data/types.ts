@@ -52,6 +52,22 @@ export type EarnedAchievement = {
   icon: string;
 };
 
+export type OfferingKind = "product" | "experience" | "service";
+
+export type StoryStatus = "pending" | "published" | "rejected";
+
+/** A story with its content and status, for its host and for organisers. */
+export type ReviewStory = {
+  id: string;
+  title: Bilingual;
+  status: StoryStatus;
+  isSample: boolean;
+  day: string; // YYYY-MM-DD (Asia/Dubai)
+  audioUrl: string | null;
+  transcriptAr: string | null;
+  subtitleEn: string | null;
+};
+
 export function pick(text: Bilingual, locale: string): string {
   return locale === "ar" ? text.ar || text.en : text.en || text.ar;
 }

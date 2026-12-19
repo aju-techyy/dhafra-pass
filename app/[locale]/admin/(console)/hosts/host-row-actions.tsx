@@ -12,10 +12,12 @@ export function HostRowActions({
   hostId,
   name,
   status,
+  phone,
 }: {
   hostId: string;
   name: string;
   status: "pending" | "approved" | "suspended";
+  phone: string | null;
 }) {
   const t = useTranslations("admin");
   const tc = useTranslations("common");
@@ -56,7 +58,7 @@ export function HostRowActions({
           {t("suspend")}
         </Button>
       )}
-      <PairDialog hostId={hostId} name={name} />
+      <PairDialog hostId={hostId} name={name} phone={phone} />
       <Link
         href={`/admin/hosts/${hostId}`}
         className={buttonVariants({

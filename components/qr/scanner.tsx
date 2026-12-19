@@ -12,8 +12,15 @@ type CameraState = "starting" | "running" | "denied" | "none" | "insecure";
  * Camera QR scanner (qr-scanner: uses the native BarcodeDetector when present,
  * otherwise a small web worker). Calls onResult once per new code.
  */
-export function Scanner({ onResult }: { onResult: (text: string) => void }) {
-  const t = useTranslations("scan");
+export function Scanner({
+  onResult,
+  namespace = "scan",
+}: {
+  onResult: (text: string) => void;
+  /** Whose words to use: visitors can type a code instead, hosts can't. */
+  namespace?: "scan" | "visitorScan";
+}) {
+  const t = useTranslations(namespace);
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerRef = useRef<QrScannerType | null>(null);
   const onResultRef = useRef(onResult);

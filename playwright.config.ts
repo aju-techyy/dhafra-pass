@@ -15,6 +15,8 @@ export default defineConfig({
   fullyParallel: false,
   retries: 0,
   reporter: "list",
+  // The database is in Mumbai and the first requests are cold.
+  expect: { timeout: 15_000 },
   use: {
     baseURL,
     trace: "retain-on-failure",

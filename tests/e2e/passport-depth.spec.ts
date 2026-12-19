@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
   expect,
   test,
@@ -157,7 +157,7 @@ test("stamps fill collections and unlock achievements", async ({ browser }) => {
     "false",
   );
   // Nobody is shown an achievement that can't be earned yet.
-  await expect(page.getByTestId("achievement-first-purchase")).toHaveCount(0);
+  await expect(page.getByTestId("achievement-five-stories")).toHaveCount(0);
 
   await page.goto("/ar/collections");
   await expect(page.getByText("حفظة الحكايات")).toBeVisible();
@@ -303,6 +303,23 @@ test("a kept passport opens on a second phone and takes its stamps along", async
   await collect(page2, "mariam");
   const otherId = await userIdOf(other);
 
+  // Mariam gave a reward on each phone.
+  const { data: stall } = await admin
+    .from("hosts")
+    .select("rewards(id)")
+    .eq("slug", "mariam")
+    .single();
+  const used = await admin.from("redemptions").insert(
+    [id, otherId].map((visitor_id) => ({
+      reward_id: stall!.rewards[0].id,
+      visitor_id,
+      round: 1,
+      confirmed_by: randomUUID(),
+      request_id: randomUUID(),
+    })),
+  );
+  expect(used.error).toBeNull();
+
   // A link nobody asked for on this phone must not replace its passport.
   await page2.goto(await openLink());
   await expect(page2).toHaveURL(/\/en\/me\?problem=browser/);
@@ -323,6 +340,14 @@ test("a kept passport opens on a second phone and takes its stamps along", async
 
   await page2.goto("/en/me");
   await expect(page2.getByTestId("passport-kept")).toContainText(email);
+
+  // Both used rewards still count as used.
+  const { data: rounds } = await admin
+    .from("redemptions")
+    .select("round")
+    .eq("visitor_id", id)
+    .order("round");
+  expect(rounds).toEqual([{ round: 1 }, { round: 2 }]);
 
   // The session cookie came from the server and is long-lived.
   const cookie = (await second.cookies()).find((c) =>

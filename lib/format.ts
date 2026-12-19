@@ -37,3 +37,11 @@ export function formatTime(ms: number, locale: string): string {
     timeZone: "Asia/Dubai",
   }).format(new Date(ms));
 }
+
+/** Dirhams without the currency: "25", "25.50", "1,250". */
+export function formatAmount(aed: number, locale: string): string {
+  return new Intl.NumberFormat(intlLocale(locale), {
+    minimumFractionDigits: Number.isInteger(aed) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(aed);
+}

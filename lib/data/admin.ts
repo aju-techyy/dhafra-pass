@@ -3,13 +3,10 @@ import "server-only";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dubaiDay } from "@/lib/time/dubai";
-import {
-  mapCategory,
-  mapHostSummary,
-  mapTown,
-  HOST_SUMMARY_SELECT,
-} from "./mappers";
-import type { CategoryView, HostSummary, TownView } from "./types";
+import { loadFormOptions, type FormOptions } from "./form-options";
+import { HOST_SUMMARY_SELECT, mapHostSummary, one } from "./mappers";
+import { loadReviewStories } from "./review-stories";
+import type { HostSummary, ReviewStory } from "./types";
 
 // These read with the secret key, so each one checks role = admin first.
 
@@ -18,13 +15,14 @@ export async function getOverview() {
   const admin = createAdminClient();
   const today = dubaiDay(Date.now());
   const head = { count: "exact" as const, head: true };
-  const [approved, pending, visitors, stampsToday, stampsTotal] =
+  const [approved, pending, visitors, stampsToday, stampsTotal, stories] =
     await Promise.all([
       admin.from("hosts").select("id", head).eq("status", "approved"),
       admin.from("hosts").select("id", head).eq("status", "pending"),
       admin.from("profiles").select("id", head).eq("role", "visitor"),
       admin.from("stamps").select("id", head).eq("stamp_day", today),
       admin.from("stamps").select("id", head),
+      admin.from("stories").select("id", head).eq("status", "pending"),
     ]);
   return {
     approvedHosts: approved.count ?? 0,
@@ -32,24 +30,39 @@ export async function getOverview() {
     visitors: visitors.count ?? 0,
     stampsToday: stampsToday.count ?? 0,
     stampsTotal: stampsTotal.count ?? 0,
+    storiesToReview: stories.count ?? 0,
   };
 }
 
 export type AdminHostRow = HostSummary & {
   status: "pending" | "approved" | "suspended";
+  /** WhatsApp number from an online application. */
+  phone: string | null;
+  storiesToReview: number;
 };
 
 export async function listHosts(): Promise<AdminHostRow[]> {
   await requireAdmin();
   const { data, error } = await createAdminClient()
     .from("hosts")
-    .select(`${HOST_SUMMARY_SELECT}, status, created_at`)
+    .select(
+      `${HOST_SUMMARY_SELECT}, status, created_at, host_contacts(phone), stories(status)`,
+    )
     .order("created_at", { ascending: false });
   if (error) throw new Error(`listHosts: ${error.message}`);
   return (data ?? [])
     .map((r) => {
       const h = mapHostSummary(r);
-      return h ? { ...h, status: r.status as AdminHostRow["status"] } : null;
+      if (!h) return null;
+      const phone = one(r.host_contacts)?.phone;
+      return {
+        ...h,
+        status: r.status as AdminHostRow["status"],
+        phone: typeof phone === "string" ? phone : null,
+        storiesToReview: ((r.stories ?? []) as { status: string }[]).filter(
+          (s) => s.status === "pending",
+        ).length,
+      };
     })
     .filter((h): h is AdminHostRow => h !== null);
 }
@@ -91,30 +104,13 @@ export async function getHostForEdit(id: string): Promise<HostFormData | null> {
   };
 }
 
-export async function getFormOptions(): Promise<{
-  towns: (TownView & { id: string })[];
-  categories: (CategoryView & { id: string })[];
-}> {
+export async function getFormOptions(): Promise<FormOptions> {
   await requireAdmin();
-  const admin = createAdminClient();
-  const [towns, categories] = await Promise.all([
-    admin
-      .from("towns")
-      .select("id, slug, name_en, name_ar, sort")
-      .order("sort"),
-    admin
-      .from("categories")
-      .select("id, slug, name_en, name_ar, icon, sort")
-      .order("sort"),
-  ]);
-  return {
-    towns: (towns.data ?? []).map((r) => ({
-      id: r.id,
-      ...(mapTown(r) as TownView),
-    })),
-    categories: (categories.data ?? []).map((r) => ({
-      id: r.id,
-      ...(mapCategory(r) as CategoryView),
-    })),
-  };
+  return loadFormOptions();
+}
+
+/** Every story of this host, for review. */
+export async function listHostStories(hostId: string): Promise<ReviewStory[]> {
+  await requireAdmin();
+  return loadReviewStories(createAdminClient(), hostId);
 }

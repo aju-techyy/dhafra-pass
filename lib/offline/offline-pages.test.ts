@@ -18,6 +18,8 @@ describe("offline pages", () => {
     expect(isOfflinePage("/en/admin/hosts")).toBe(false);
     expect(isOfflinePage("/en/host/pair/abc")).toBe(false);
     expect(isOfflinePage("/en/me")).toBe(false);
+    expect(isOfflinePage("/en/me/code")).toBe(true);
+    expect(isOfflinePage("/en/host/scan")).toBe(false);
     expect(isHostPage("/en/host")).toBe(true);
     expect(isHostPage("/en/passport")).toBe(false);
   });

@@ -35,7 +35,7 @@ function input(
   stamps: ProgressStamp[],
   extra: Partial<ProgressInput> = {},
 ): ProgressInput {
-  return { stamps, storiesHeard: 0, confirmedPurchases: 0, ...extra };
+  return { stamps, storiesHeard: 0, ...extra };
 }
 
 const check = (rule: Rule, data: ProgressInput, curatedHostIds?: string[]) =>
@@ -141,12 +141,9 @@ describe("evaluateRule", () => {
     expect(check({ type: "category_count", min: 3 }, data).done).toBe(true);
   });
 
-  it("stories_heard and confirmed_purchases", () => {
-    const data = input([], { storiesHeard: 5, confirmedPurchases: 0 });
+  it("stories_heard", () => {
+    const data = input([], { storiesHeard: 5 });
     expect(check({ type: "stories_heard", min: 5 }, data).done).toBe(true);
-    expect(check({ type: "confirmed_purchases", min: 1 }, data).done).toBe(
-      false,
-    );
   });
 });
 

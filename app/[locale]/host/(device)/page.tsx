@@ -1,18 +1,19 @@
-import { QrCode } from "lucide-react";
+import { QrCode, ScanLine, Store, Users } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SampleBadge } from "@/components/common/badges";
+import { NeedsSignalLink } from "@/components/host/needs-signal-link";
 import { AppHeader } from "@/components/layout/app-header";
 import { HostOfflineReady } from "@/components/offline/host-offline-ready";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { getViewer } from "@/lib/auth/viewer";
-import {
-  getManagedHosts,
-  selectHost,
-  visitorsToday,
-} from "@/lib/data/host-device";
+import { isHost } from "@/lib/auth/require-host";
+import { getManagedHosts, visitorsToday } from "@/lib/data/host-device";
 import { pick } from "@/lib/data/types";
+import { selectHost } from "@/lib/hosts/select-host";
 import { cn } from "@/lib/utils";
+
+const bigButton =
+  "flex min-h-36 flex-col gap-3 rounded-3xl text-2xl font-bold shadow-raised";
 
 export default async function HostHomePage({
   params,
@@ -21,10 +22,10 @@ export default async function HostHomePage({
   const { locale } = await params;
   const { h } = await searchParams;
   setRequestLocale(locale);
+  if (!(await isHost())) return null;
 
-  const viewer = await getViewer();
   const t = await getTranslations("hostApp");
-  const hosts = viewer ? await getManagedHosts(viewer.userId) : [];
+  const hosts = await getManagedHosts();
   const host = selectHost(hosts, h);
   const today = host ? await visitorsToday(host.id) : 0;
 
@@ -86,18 +87,49 @@ export default async function HostHomePage({
 
             <Link
               href={`/host/stamp?h=${host.id}`}
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "flex min-h-40 flex-col gap-3 rounded-3xl text-2xl font-bold shadow-raised",
-              )}
+              className={cn(buttonVariants({ size: "lg" }), bigButton)}
             >
               <QrCode className="size-12!" aria-hidden="true" />
               {t("showStamp")}
             </Link>
 
+            {host.status === "approved" && (
+              <NeedsSignalLink
+                href={`/host/scan?h=${host.id}`}
+                className={cn(
+                  buttonVariants({ size: "lg", variant: "outline" }),
+                  bigButton,
+                )}
+              >
+                <ScanLine className="size-12!" aria-hidden="true" />
+                {t("scanVisitor")}
+              </NeedsSignalLink>
+            )}
+
             <HostOfflineReady
               hosts={hosts.map(({ id, shortId }) => ({ id, shortId }))}
             />
+
+            <nav aria-label={t("more")} className="grid grid-cols-2 gap-3">
+              {(
+                [
+                  ["/host/visitors", t("myVisitors"), Users],
+                  ["/host/manage", t("myPage"), Store],
+                ] as const
+              ).map(([href, label, Icon]) => (
+                <NeedsSignalLink
+                  key={href}
+                  href={`${href}?h=${host.id}`}
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "lg" }),
+                    "min-h-14 flex-wrap ring-1 ring-border",
+                  )}
+                >
+                  <Icon aria-hidden="true" />
+                  {label}
+                </NeedsSignalLink>
+              ))}
+            </nav>
           </>
         )}
       </main>

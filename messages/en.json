@@ -20,12 +20,14 @@
     "close": "Close",
     "signOut": "Sign out",
     "offline": "You're offline",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "aed": "AED {amount}"
   },
   "home": {
     "title": "Welcome to Al Dhafra",
     "start": "Start my passport",
-    "organiser": "Organiser sign-in"
+    "organiser": "Organiser sign-in",
+    "becomeHost": "Become a host"
   },
   "start": {
     "title": "What should we call you?",
@@ -146,7 +148,12 @@
     "inArabic": "In Arabic",
     "inEnglish": "In English",
     "listen": "Listen",
-    "notFound": "We couldn't find this host."
+    "notFound": "We couldn't find this host.",
+    "rewards": "Rewards",
+    "rewardProgress": "{current} of {required} stamps · one a day",
+    "rewardReady": "It's yours! Show your code.",
+    "showCode": "Show my code",
+    "offerings": "What you'll find here"
   },
   "hostApp": {
     "showStamp": "Show my stamp",
@@ -164,7 +171,12 @@
     "preparing": "Getting your stamp ready…",
     "secretError": "Couldn't load your stamp. Connect to the internet once and try again.",
     "insecure": "This screen needs a secure connection (https or localhost).",
-    "offlineReady": "Ready to use without signal"
+    "offlineReady": "Ready to use without signal",
+    "scanVisitor": "Scan visitor",
+    "myVisitors": "My visitors",
+    "myPage": "My page",
+    "more": "More",
+    "needsSignal": "Needs signal"
   },
   "pair": {
     "title": "Pair this phone",
@@ -239,8 +251,29 @@
       "errorTooLong": "Too long",
       "errorCategories": "Pick at least one category",
       "errorStory": "Give the story a title in both languages and some text",
-      "errorGeneric": "Couldn't save. Check the fields and try again."
-    }
+      "errorGeneric": "Couldn't save. Check the fields and try again.",
+      "errorPhone": "Check the number, e.g. 050 123 4567",
+      "errorLimit": "Too many applications from this network. Try again in an hour."
+    },
+    "filterAll": "All",
+    "nonePending": "Nobody is waiting for approval.",
+    "storiesWaiting": "{count, plural, =1 {# story to review} other {# stories to review}}",
+    "statStories": "Stories to review",
+    "storiesTitle": "Stories",
+    "storiesNone": "No stories yet.",
+    "publish": "Publish",
+    "reject": "Reject",
+    "storySaved": "Story updated",
+    "pairShowQr": "Show QR",
+    "pairSendLink": "Send a link",
+    "pairLinkBody": "Send this to the host. They open it on the phone they'll use.",
+    "pairLinkOnce": "Works once, within 24 hours.",
+    "pairWhatsApp": "Share on WhatsApp",
+    "pairWhatsAppTo": "Goes to",
+    "pairCopy": "Copy link",
+    "pairCopied": "Link copied",
+    "pairCopyFailed": "Couldn't copy. Press and hold the link instead.",
+    "pairMessage": "مرحبًا! افتح هذا الرابط على الهاتف الذي ستستخدمه لختمك في دفتر الظفرة. يعمل مرة واحدة خلال 24 ساعة.\n\nHello! Open this link on the phone you'll use for your Dhafra Pass stamp. It works once, within 24 hours.\n\n{url}"
   },
   "errors": {
     "notFoundTitle": "We couldn't find that page",
@@ -281,7 +314,8 @@
   "me": {
     "title": "You",
     "impact": "You met {people, plural, =1 {# local person} other {# local people}} in {towns, plural, =1 {# town} other {# towns}}.",
-    "impactNone": "Meet your first host to start your story."
+    "impactNone": "Meet your first host to start your story.",
+    "myCode": "Show my code"
   },
   "keep": {
     "title": "Keep your passport",
@@ -321,7 +355,7 @@
     "updated": "Last updated {date}",
     "store": {
       "title": "What we store",
-      "body": "The name you choose, the stamps you collect (which host, and when), and the collections and achievements they unlock. If you keep your passport, also your email address. For hosts: their name, town, categories, bio and stories."
+      "body": "The name you choose, the stamps you collect (which host, and when), the collections and achievements they unlock, and the rewards a host gives you (which, and when). If you keep your passport, also your email address. For hosts: their name, photo, town, categories, bio, offerings, rewards and stories, including voice recordings. If you apply to be a host, also your WhatsApp number."
     },
     "google": {
       "title": "If you continue with Google",
@@ -329,11 +363,11 @@
     },
     "use": {
       "title": "What we use it for",
-      "body": "To show your passport, unlock stories, open your passport on another phone and stop misuse of stamps. We don't show ads, and we don't sell your data or share it with advertisers."
+      "body": "To show your passport, unlock stories, count your rewards, open your passport on another phone and stop misuse. We use a host's WhatsApp number only to send their pairing link. We don't show ads, and we don't sell your data or share it with advertisers."
     },
     "see": {
       "title": "Who can see it",
-      "body": "Hosts whose stamp you collect can see your name and when you met. Organisers who run the pass can see it too. Other visitors can't see your passport."
+      "body": "Hosts whose stamp you collect can see your name and when you met, and the rewards they gave you. Organisers who run the pass can see it too. Other visitors can't see your passport. Only organisers can see a host's WhatsApp number and stories that aren't published yet."
     },
     "where": {
       "title": "Where it's kept",
@@ -341,12 +375,145 @@
     },
     "phone": {
       "title": "On your phone",
-      "body": "One sign-in cookie keeps your passport open. Pages and scans are saved on your phone so they work without signal. We don't use tracking cookies. The camera is used only to read stamp codes; no pictures are saved or sent."
+      "body": "One sign-in cookie keeps your passport open. Pages and scans are saved on your phone so they work without signal. We don't use tracking cookies. The camera is used only to read codes; no pictures of them are saved or sent. The microphone is used only when a host records a story."
     },
     "delete": {
       "title": "Delete your data",
       "body": "We keep your passport until you ask us to delete it. Write to us and we'll delete your passport, its stamps and your email address."
     },
     "contact": "Questions or deletion requests:"
+  },
+  "offeringKind": {
+    "product": "Product",
+    "experience": "Experience",
+    "service": "Service"
+  },
+  "storyStatus": {
+    "pending": "Waiting for review",
+    "published": "Published",
+    "rejected": "Not published"
+  },
+  "myCode": {
+    "title": "My code",
+    "hint": "Earned a reward? Let your host scan this.",
+    "done": "Done"
+  },
+  "visitorScan": {
+    "title": "Scan visitor",
+    "hint": "Ask them to tap Me, then Show my code.",
+    "starting": "Starting camera…",
+    "denied": "Camera access is blocked. Allow it in your browser settings.",
+    "noCamera": "No camera found on this phone.",
+    "insecure": "The camera needs a secure connection (https).",
+    "torchOn": "Light on",
+    "torchOff": "Light off",
+    "checking": "Checking the code…",
+    "greeting": "Say hello to {name}!",
+    "noName": "your visitor",
+    "redeem": "Rewards they've earned",
+    "stampsOf": "{current} of {required} stamps",
+    "rewardFor": "for {name}",
+    "confirm": "Confirm",
+    "rewardDone": "{reward}: enjoy!",
+    "scanNext": "Scan another visitor",
+    "scanAgain": "Scan again",
+    "done": "Done",
+    "errors": {
+      "invalid_code": "That isn't a visitor code. Ask them to tap Me, then Show my code.",
+      "unknown_visitor": "This passport doesn't exist any more.",
+      "not_visitor": "This is a host's phone, not a visitor's passport.",
+      "not_approved": "You can do this once an organiser approves you.",
+      "rate_limited": "That was a lot at once. Wait a few minutes and try again.",
+      "not_ready": "This reward isn't ready yet, or was already used.",
+      "network": "No connection. Check your signal and try again.",
+      "failed": "That didn't work. Try again."
+    },
+    "noRewards": "You haven't added any rewards yet.",
+    "addReward": "Add a reward"
+  },
+  "visitors": {
+    "title": "People you've met",
+    "empty": "Your first visitor is on the way. Show your stamp to meet them.",
+    "today": "Today",
+    "count": "{count, plural, =1 {# visitor} other {# visitors}}",
+    "noName": "Visitor"
+  },
+  "manage": {
+    "title": "My page",
+    "seePublic": "See my page as visitors do",
+    "saved": "Saved",
+    "edit": "Edit",
+    "hide": "Hide",
+    "show": "Show",
+    "hidden": "Hidden",
+    "nameAr": "Name (Arabic)",
+    "nameEn": "Name (English)",
+    "oneLanguage": "One language is enough.",
+    "profile": {
+      "title": "Photo and about me",
+      "addPhoto": "Add a photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo"
+    },
+    "offerings": {
+      "title": "What I offer",
+      "add": "Add something",
+      "empty": "What do people come to you for? Add the first one.",
+      "kind": "Type",
+      "price": "Price in AED (optional)",
+      "descriptionAr": "A few words in Arabic (optional)",
+      "descriptionEn": "A few words in English (optional)"
+    },
+    "rewards": {
+      "title": "Rewards",
+      "add": "Add a reward",
+      "empty": "A free karak brings people back. Add your first reward.",
+      "after": "{count, plural, =1 {After # stamp} other {After # stamps}}",
+      "stamps": "Stamps needed",
+      "stampsHint": "Visitors get one stamp from you a day."
+    },
+    "stories": {
+      "title": "My stories",
+      "add": "Tell a story",
+      "empty": "Your first story is waiting to be told.",
+      "record": "Record my voice",
+      "stop": "Stop",
+      "recordAgain": "Record again",
+      "maxLength": "Up to {time}",
+      "blocked": "The microphone is blocked. Allow it in your browser settings, or write the story below.",
+      "unsupported": "This phone can't record here. Write the story below.",
+      "titleAr": "Story title (Arabic)",
+      "titleEn": "Story title (English)",
+      "textAr": "The story in Arabic (optional)",
+      "textEn": "The story in English (optional)",
+      "sent": "Sent! An organiser will listen to it first.",
+      "remove": "Remove",
+      "removeYes": "Yes, remove it",
+      "removed": "Removed"
+    },
+    "errors": {
+      "title": "Give it a name in Arabic or English.",
+      "price": "Enter a price from 0.01 to 10,000, or leave it empty.",
+      "stamps": "Choose a number from 1 to 30.",
+      "categories": "Pick at least one category.",
+      "tooLong": "That text is too long.",
+      "story": "Record your voice or write the story.",
+      "photo": "That picture didn't work. Try another one.",
+      "audio": "That recording didn't work. Record a shorter one.",
+      "rate_limited": "That was a lot at once. Wait a few minutes and try again.",
+      "network": "No connection. Check your signal and try again.",
+      "failed": "Couldn't save. Try again."
+    }
+  },
+  "apply": {
+    "title": "Become a host",
+    "phone": "WhatsApp number",
+    "phoneHint": "Organisers use it to send your pairing link. Visitors never see it.",
+    "submit": "Send my application",
+    "sending": "Sending…",
+    "checkFields": "Almost there. Check the fields marked above.",
+    "doneTitle": "We've got it!",
+    "doneBody": "Once an organiser approves you, they'll send a link to your WhatsApp. Open it on the phone you'll use for your stamp.",
+    "doneHome": "Back to the start"
   }
 }

@@ -1,21 +1,28 @@
-import { Lock } from "lucide-react";
+import { Gift, Lock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HostAvatar } from "@/components/common/avatar";
 import { Pill, SampleBadge, YoungBadge } from "@/components/common/badges";
 import { MotifIcon } from "@/components/stamp/motifs";
 import { Stamp } from "@/components/stamp/stamp";
+import { StoryContent } from "@/components/stories/story-content";
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { getViewer } from "@/lib/auth/viewer";
 import {
   getHostProfile,
   getMyLastStampDay,
+  getMyRewards,
+  getOfferings,
   getStoryList,
   getUnlockedStories,
+  type OfferingView,
+  type RewardView,
   type StoryMeta,
   type UnlockedStory,
 } from "@/lib/data/hosts";
 import { pick } from "@/lib/data/types";
-import { formatDay } from "@/lib/format";
+import { formatAmount, formatDay } from "@/lib/format";
 
 export default async function HostProfilePage({
   params,
@@ -31,9 +38,11 @@ export default async function HostProfilePage({
     getViewer(),
     getStoryList(host.id),
   ]);
-  const lastDay = viewer
-    ? await getMyLastStampDay(viewer.userId, host.id)
-    : null;
+  const [lastDay, offerings, rewards] = await Promise.all([
+    viewer ? getMyLastStampDay(viewer.userId, host.id) : null,
+    getOfferings(host.id),
+    getMyRewards(host.id, viewer?.userId ?? null),
+  ]);
   const unlocked: UnlockedStory[] | null = lastDay
     ? await getUnlockedStories(host.id, stories)
     : null;
@@ -116,41 +125,17 @@ export default async function HostProfilePage({
                   {pick(s.title, locale)}
                   {s.isSample && <SampleBadge />}
                 </h3>
-                {s.audioUrl && (
-                  <audio
-                    controls
-                    preload="none"
-                    src={s.audioUrl}
-                    className="w-full"
-                  >
-                    <track kind="captions" />
-                  </audio>
-                )}
-                {s.transcriptAr && (
-                  <div className="flex flex-col gap-1">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      {t("inArabic")}
-                    </p>
-                    <p lang="ar" dir="rtl" className="text-lg leading-loose">
-                      {s.transcriptAr}
-                    </p>
-                  </div>
-                )}
-                {s.subtitleEn && (
-                  <div className="flex flex-col gap-1">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      {t("inEnglish")}
-                    </p>
-                    <p lang="en" dir="ltr" className="leading-relaxed">
-                      {s.subtitleEn}
-                    </p>
-                  </div>
-                )}
+                <StoryContent story={s} />
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {rewards.length > 0 && <Rewards rewards={rewards} locale={locale} />}
+      {offerings.length > 0 && (
+        <Offerings offerings={offerings} locale={locale} />
+      )}
     </article>
   );
 }
@@ -164,5 +149,120 @@ function LockedStory({ story, locale }: { story: StoryMeta; locale: string }) {
       </span>
       {story.isSample && <SampleBadge />}
     </li>
+  );
+}
+
+async function Rewards({
+  rewards,
+  locale,
+}: {
+  rewards: RewardView[];
+  locale: string;
+}) {
+  const t = await getTranslations("host");
+  return (
+    <section aria-labelledby="rewards-heading" className="flex flex-col gap-3">
+      <h2 id="rewards-heading" className="text-lg font-semibold">
+        {t("rewards")}
+      </h2>
+      <ul className="flex flex-col gap-3">
+        {rewards.map((r) => (
+          <li
+            key={r.id}
+            className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
+            data-testid="reward"
+            data-ready={r.ready}
+          >
+            <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+              <Gift className="size-5 text-ink" aria-hidden="true" />
+              {pick(r.title, locale)}
+              {r.isSample && <SampleBadge />}
+            </h3>
+            <div
+              role="progressbar"
+              aria-label={pick(r.title, locale)}
+              aria-valuemin={0}
+              aria-valuemax={r.required}
+              aria-valuenow={r.current}
+              className="h-2.5 overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className="h-full rounded-full bg-ink"
+                style={{ width: `${(r.current / r.required) * 100}%` }}
+              />
+            </div>
+            {r.ready ? (
+              <>
+                <p className="font-semibold">{t("rewardReady")}</p>
+                <Link
+                  href="/me/code"
+                  className={buttonVariants({
+                    size: "lg",
+                    className: "min-h-12",
+                  })}
+                >
+                  {t("showCode")}
+                </Link>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t("rewardProgress", {
+                  current: r.current,
+                  required: r.required,
+                })}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+async function Offerings({
+  offerings,
+  locale,
+}: {
+  offerings: OfferingView[];
+  locale: string;
+}) {
+  const [t, tk, tc] = await Promise.all([
+    getTranslations("host"),
+    getTranslations("offeringKind"),
+    getTranslations("common"),
+  ]);
+  return (
+    <section
+      aria-labelledby="offerings-heading"
+      className="flex flex-col gap-3"
+    >
+      <h2 id="offerings-heading" className="text-lg font-semibold">
+        {t("offerings")}
+      </h2>
+      <ul className="flex flex-col gap-2">
+        {offerings.map((o) => (
+          <li
+            key={o.id}
+            className="flex items-start justify-between gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
+            data-testid="offering"
+          >
+            <div className="flex flex-col gap-0.5">
+              <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+                {pick(o.title, locale)}
+                {o.isSample && <SampleBadge />}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {pick(o.description, locale) || tk(o.kind)}
+              </p>
+            </div>
+            {o.priceAed !== null && (
+              <p className="shrink-0 font-semibold">
+                {tc("aed", { amount: formatAmount(o.priceAed, locale) })}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

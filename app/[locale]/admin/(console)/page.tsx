@@ -14,6 +14,7 @@ export default async function AdminOverviewPage({
   const stats = [
     { label: t("statApprovedHosts"), value: o.approvedHosts },
     { label: t("statPendingHosts"), value: o.pendingHosts },
+    { label: t("statStories"), value: o.storiesToReview },
     { label: t("statVisitors"), value: o.visitors },
     { label: t("statStampsToday"), value: o.stampsToday },
     { label: t("statStampsTotal"), value: o.stampsTotal },
@@ -22,7 +23,7 @@ export default async function AdminOverviewPage({
   return (
     <>
       <h1 className="text-title font-bold">{t("overviewTitle")}</h1>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {stats.map((s) => (
           <div
             key={s.label}

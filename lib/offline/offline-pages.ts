@@ -6,7 +6,7 @@ export const PAGES_CACHE = "dp-pages";
 export const STATIC_CACHE = "dp-static";
 
 const PAGE_RE =
-  /^\/(en|ar)\/(host|host\/stamp|passport|scan|people|collections|achievements)$/;
+  /^\/(en|ar)\/(host|host\/stamp|passport|scan|people|collections|achievements|me\/code)$/;
 const STAMP_LINK_RE = /^(?:\/(en|ar))?\/s\/([^/]+)$/;
 const LOCALE_RE = /^\/(en|ar)(?=\/|$)/;
 

@@ -1,9 +1,10 @@
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, QrCode } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { KeepPassport } from "@/components/passport/keep-passport";
 import { KeepProblem } from "@/components/passport/keep-problem";
 import { NamePrompt } from "@/components/passport/name-prompt";
+import { buttonVariants } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
 import { canKeepPassport } from "@/lib/auth/keep-options";
 import { getViewer } from "@/lib/auth/viewer";
@@ -41,6 +42,17 @@ export default async function MePage({
             : t("impactNone")}
         </p>
       </header>
+
+      <Link
+        href="/me/code"
+        className={buttonVariants({
+          size: "lg",
+          className: "min-h-16 gap-3 text-lg font-bold",
+        })}
+      >
+        <QrCode className="size-7!" aria-hidden="true" />
+        {t("myCode")}
+      </Link>
 
       {!viewer.displayName && <NamePrompt />}
 
