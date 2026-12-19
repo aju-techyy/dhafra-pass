@@ -57,10 +57,14 @@ const named = (module: Record<string, unknown>) =>
     (entry): entry is [string, AnyFunction] => typeof entry[1] === "function",
   );
 
-const data = named(await import("@/lib/data/host-device"));
+const data = [
+  ...named(await import("@/lib/data/host-device")),
+  ...named(await import("@/lib/data/host-messages")),
+];
 const actions = [
   ...named(await import("@/lib/actions/host-scan")),
   ...named(await import("@/lib/actions/host-manage")),
+  ...named(await import("@/lib/actions/host-messages")),
 ];
 
 const form = () => {
@@ -136,7 +140,7 @@ describe("a host phone asking about a host it doesn't manage", () => {
 });
 
 it("finds the pages and functions", () => {
-  expect(pages.length).toBeGreaterThanOrEqual(9);
-  expect(data.length).toBeGreaterThanOrEqual(7);
-  expect(actions.length).toBeGreaterThanOrEqual(9);
+  expect(pages.length).toBeGreaterThanOrEqual(11);
+  expect(data.length).toBeGreaterThanOrEqual(9);
+  expect(actions.length).toBeGreaterThanOrEqual(12);
 });

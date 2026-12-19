@@ -17,7 +17,7 @@ export async function HostPage({
   host: ManagedHost;
   locale: string;
   title: string;
-  back: "/host" | "/host/manage";
+  back: "/host" | "/host/manage" | "/host/messages";
   children: React.ReactNode;
 }) {
   const t = await getTranslations("common");

@@ -27,7 +27,8 @@
     "title": "Welcome to Al Dhafra",
     "start": "Start my passport",
     "organiser": "Organiser sign-in",
-    "becomeHost": "Become a host"
+    "becomeHost": "Become a host",
+    "discover": "See who you can meet"
   },
   "start": {
     "title": "What should we call you?",
@@ -38,7 +39,8 @@
     "submitting": "Starting…",
     "errorName": "Enter a name (up to 40 characters).",
     "errorStart": "Couldn't start your passport. Check your connection and try again.",
-    "errorLimit": "Too many new passports from this network. Try again in a few minutes."
+    "errorLimit": "Too many new passports from this network. Try again in a few minutes.",
+    "interests": "What do you love? (optional)"
   },
   "nav": {
     "label": "Main",
@@ -48,7 +50,9 @@
     "collections": "Collections",
     "achievements": "Achievements",
     "me": "Me",
-    "progress": "Collections and achievements"
+    "progress": "Collections and achievements",
+    "discover": "Discover",
+    "myPeople": "My people"
   },
   "levels": {
     "guest": "Guest",
@@ -81,7 +85,8 @@
     "earnedHeading": "Earned",
     "seeAll": "See all",
     "levelProgress": "Next level",
-    "events": "{count, plural, =1 {# event attended} other {# events attended}}"
+    "events": "{count, plural, =1 {# event attended} other {# events attended}}",
+    "discover": "See who you can meet"
   },
   "scan": {
     "title": "Collect a stamp",
@@ -133,11 +138,18 @@
     "continue": "Continue"
   },
   "people": {
-    "title": "People you've met",
+    "title": "Your people",
     "emptyTitle": "You haven't met anyone yet",
     "emptyBody": "Every stamp you collect adds a person here.",
     "lastMet": "Met {date}",
-    "from": "{town}"
+    "from": "{town}",
+    "following": "Following",
+    "met": "People you've met",
+    "notMet": "Not met yet",
+    "offerings": "What they offer",
+    "offeringsOf": "What {name} offers",
+    "ask": "Ask a question",
+    "askName": "Ask {name} a question"
   },
   "host": {
     "fromTown": "{town}",
@@ -153,7 +165,13 @@
     "rewardProgress": "{current} of {required} stamps · one a day",
     "rewardReady": "It's yours! Show your code.",
     "showCode": "Show my code",
-    "offerings": "What you'll find here"
+    "offerings": "What you'll find here",
+    "follow": "Follow",
+    "following": "Following",
+    "followed": "{name} is now with your people!",
+    "ask": "Ask a question",
+    "book": "Request a booking",
+    "bookItem": "Request a booking: {item}"
   },
   "hostApp": {
     "showStamp": "Show my stamp",
@@ -176,7 +194,8 @@
     "myVisitors": "My visitors",
     "myPage": "My page",
     "more": "More",
-    "needsSignal": "Needs signal"
+    "needsSignal": "Needs signal",
+    "messages": "Messages"
   },
   "pair": {
     "title": "Pair this phone",
@@ -315,7 +334,8 @@
     "title": "You",
     "impact": "You met {people, plural, =1 {# local person} other {# local people}} in {towns, plural, =1 {# town} other {# towns}}.",
     "impactNone": "Meet your first host to start your story.",
-    "myCode": "Show my code"
+    "myCode": "Show my code",
+    "messages": "My messages"
   },
   "keep": {
     "title": "Keep your passport",
@@ -355,7 +375,7 @@
     "updated": "Last updated {date}",
     "store": {
       "title": "What we store",
-      "body": "The name you choose, the stamps you collect (which host, and when), the collections and achievements they unlock, and the rewards a host gives you (which, and when). If you keep your passport, also your email address. For hosts: their name, photo, town, categories, bio, offerings, rewards and stories, including voice recordings. If you apply to be a host, also your WhatsApp number."
+      "body": "The name you choose, the stamps you collect (which host, and when), the collections and achievements they unlock, the rewards a host gives you (which, and when), the hosts you follow, the categories you pick, and the questions and booking requests you send to hosts. If you keep your passport, also your email address. For hosts: their name, photo, town, categories, bio, offerings, rewards and stories, including voice recordings. If you apply to be a host, also your WhatsApp number."
     },
     "google": {
       "title": "If you continue with Google",
@@ -363,11 +383,11 @@
     },
     "use": {
       "title": "What we use it for",
-      "body": "To show your passport, unlock stories, count your rewards, open your passport on another phone and stop misuse. We use a host's WhatsApp number only to send their pairing link. We don't show ads, and we don't sell your data or share it with advertisers."
+      "body": "To show your passport, unlock stories, count your rewards, pass your messages to hosts, open your passport on another phone and stop misuse. We use a host's WhatsApp number only to send their pairing link. We don't show ads, and we don't sell your data or share it with advertisers."
     },
     "see": {
       "title": "Who can see it",
-      "body": "Hosts whose stamp you collect can see your name and when you met, and the rewards they gave you. Organisers who run the pass can see it too. Other visitors can't see your passport. Only organisers can see a host's WhatsApp number and stories that aren't published yet."
+      "body": "Hosts whose stamp you collect can see your name and when you met, and the rewards they gave you. Organisers who run the pass can see it too. Other visitors can't see your passport. Messages are shown only to you and the phones of the host you wrote to; organisers don't see them in the app. Only organisers can see a host's WhatsApp number and stories that aren't published yet."
     },
     "where": {
       "title": "Where it's kept",
@@ -379,7 +399,7 @@
     },
     "delete": {
       "title": "Delete your data",
-      "body": "We keep your passport until you ask us to delete it. Write to us and we'll delete your passport, its stamps and your email address."
+      "body": "We keep your passport until you ask us to delete it. Write to us and we'll delete your passport, its stamps, your messages and your email address."
     },
     "contact": "Questions or deletion requests:"
   },
@@ -515,5 +535,87 @@
     "doneTitle": "We've got it!",
     "doneBody": "Once an organiser approves you, they'll send a link to your WhatsApp. Open it on the phone you'll use for your stamp.",
     "doneHome": "Back to the start"
+  },
+  "discover": {
+    "title": "Who will you meet next?",
+    "category": "Category",
+    "allCategories": "Everyone",
+    "town": "Town",
+    "allTowns": "All towns",
+    "count": "{count, plural, =0 {Nobody} =1 {# person} other {# people}}",
+    "matching": "Picked for you",
+    "others": "More people to meet",
+    "met": "Met",
+    "empty": "Nobody here yet. Try another town or category.",
+    "seeEveryone": "See everyone",
+    "addInterests": "Pick what you love",
+    "changeInterests": "Change what you love",
+    "interestsTitle": "What do you love?",
+    "interestsHint": "Pick as many as you like",
+    "interestsError": "Couldn't save. Check your signal and try again."
+  },
+  "ask": {
+    "title": "Ask {name}",
+    "bookingTitle": "Book with {name}",
+    "about": "What is it about?",
+    "anything": "Something else",
+    "offering": "What would you like?",
+    "choose": "Choose one",
+    "question": "Your question",
+    "note": "Anything to add? (optional)",
+    "confirmNote": "It's booked once {name} says yes in a reply.",
+    "sampleNote": "This host is a sample, so a reply may not come.",
+    "sent": "Sent to {name}!"
+  },
+  "messages": {
+    "title": "Messages",
+    "unread": "{count, plural, =1 {# new message} other {# new messages}}",
+    "new": "New",
+    "emptyTitle": "Say hello to someone",
+    "emptyBody": "Open a host's page to ask a question or request a booking.",
+    "hostEmpty": "No messages yet. Visitors can write to you from your page.",
+    "kind": {
+      "question": "Question",
+      "booking": "Booking request"
+    },
+    "status": {
+      "visitor": {
+        "new": "Waiting for a reply",
+        "replied": "Replied",
+        "closed": "Closed"
+      },
+      "host": {
+        "new": "Needs a reply",
+        "replied": "You replied",
+        "closed": "Closed"
+      }
+    },
+    "day": "Preferred day",
+    "party": "How many?",
+    "you": "You",
+    "noName": "Visitor",
+    "reply": "Your message",
+    "send": "Send",
+    "sending": "Sending…",
+    "close": "Close conversation",
+    "reopen": "Open it again",
+    "closedByYou": "You closed this conversation.",
+    "closedByHost": "{name} closed this conversation.",
+    "askAgain": "Ask something new",
+    "paused": "This host is paused right now. Your messages are still here.",
+    "pausedHost": "Paused host",
+    "keepTitle": "Don't miss a reply",
+    "keepBody": "Keep your passport and your messages open on any phone.",
+    "errors": {
+      "message": "Write a few words first (up to 1,000 characters).",
+      "offering": "Choose what you'd like.",
+      "date": "Pick a day from today, up to a year ahead.",
+      "party": "Choose a number from 1 to 50.",
+      "closed": "This conversation is closed.",
+      "unavailable": "This host can't get messages right now.",
+      "rate_limited": "That was a lot at once. Wait a while and try again.",
+      "network": "No connection. Check your signal and try again.",
+      "failed": "That didn't work. Try again."
+    }
   }
 }

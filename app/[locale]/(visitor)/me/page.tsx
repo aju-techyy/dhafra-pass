@@ -1,5 +1,6 @@
-import { CircleCheck, QrCode } from "lucide-react";
+import { CircleCheck, MessageCircle, QrCode } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { UnreadBadge } from "@/components/messages/unread-badge";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { KeepPassport } from "@/components/passport/keep-passport";
 import { KeepProblem } from "@/components/passport/keep-problem";
@@ -52,6 +53,18 @@ export default async function MePage({
       >
         <QrCode className="size-7!" aria-hidden="true" />
         {t("myCode")}
+      </Link>
+      <Link
+        href="/messages"
+        className={buttonVariants({
+          variant: "outline",
+          size: "lg",
+          className: "min-h-14 gap-2 text-base",
+        })}
+      >
+        <MessageCircle className="size-5!" aria-hidden="true" />
+        {t("messages")}
+        <UnreadBadge />
       </Link>
 
       {!viewer.displayName && <NamePrompt />}

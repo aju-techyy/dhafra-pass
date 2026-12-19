@@ -15,6 +15,8 @@ Built by team **2Stacked** for the Tatweer Hackathon, Edition 2 (Track 2: Commun
 
 5. The visitor shows **their** code (Me → Show my code). The host taps **Scan visitor** to hand over a reward the visitor has earned ("3 stamps for a free karak"), so people have a reason to come back.
 
+6. **Staying in touch:** visitors find hosts on **Discover** (by category and town), follow them, ask questions and request bookings. Hosts reply from their own phone. Phone numbers are never shown.
+
 **Becoming a host:** an organiser adds the host, or the host (or a family member) applies at `/host/apply` and waits for approval. The organiser then pairs the host's phone with a QR shown in person (one-time, 15 minutes) or a link sent by WhatsApp (one-time, 24 hours). Hosts manage their own photo, offerings, rewards and voice stories; every new story waits until an organiser publishes it.
 
 **Without signal:** the host's stamp screen opens and keeps rotating offline. A visitor's scan is saved on their phone, shown as "Waiting to sync", and added when the phone is back online (within 24 hours, at most 5 a day, marked "Synced later").
@@ -54,6 +56,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 6. `supabase/migrations/0005_progress.sql` (collections and achievements, with their data)
 7. `supabase/migrations/0006_host_tools.sql` (offerings, rewards, applications)
 8. `supabase/migrations/0007_sample_hosts.sql` (11 more **sample** hosts, and **sample** offerings and rewards; the result lists every category and town with "ok")
+9. `supabase/migrations/0008_network.sql` (interests, follows, questions and bookings; the result is one row, all true). Run it **before** deploying the code that uses it
 
 All files are safe to re-run. Then create an organiser account in Authentication → Users → Add user (auto-confirm) and make it an admin:
 
@@ -84,8 +87,8 @@ A passport starts with one tap and no sign-up. To open it on another phone, the 
 | `npm run dev`                                           | Development server                                                                                                                                                                                                                |
 | `npm run build` / `npm start`                           | Production build / serve                                                                                                                                                                                                          |
 | `npm run lint` · `npm run typecheck` · `npm run format` | Code quality                                                                                                                                                                                                                      |
-| `npm test`                                              | Unit tests (stamp and visitor codes, claim rules, progress engine, rewards, amounts, host and admin access)                                                                                                                       |
-| `npm run test:e2e`                                      | Browser tests (core loop, collections, offline, second phone, host tools, applications) against the Supabase project in `.env.local` (creates and deletes its own test users/host). First time: `npx playwright install chromium` |
+| `npm test`                                              | Unit tests (stamp and visitor codes, claim rules, progress engine, rewards, amounts, message and booking rules, and visitor, host and admin access)                                                                                                                       |
+| `npm run test:e2e`                                      | Browser tests (core loop, collections, offline, second phone, host tools, applications, discover, follows, messages, bookings) against the Supabase project in `.env.local` (creates and deletes its own test users/host). First time: `npx playwright install chromium` |
 
 ## Security model (short)
 
@@ -94,6 +97,7 @@ A passport starts with one tap and no sign-up. To open it on another phone, the 
 - Collections and achievements are worked out and stored by the server; visitors can only read their own.
 - Every host and admin page, data function and action checks the caller itself; `host-access.test.ts` and `admin-access.test.ts` run all of them as outsiders.
 - A visitor's code is signed by the server. Rewards are redeemed only by server code, after checking the signature, that the phone manages an approved host, that the stamps are there, and that it isn't a host's own account.
+- A conversation can be read only by its visitor and that host's paired phones (row-level security). There is no rule for organisers and no organiser screen for it. Messages are length-limited and rate-limited, and the same message sent twice is kept once.
 - An applicant's WhatsApp number is in its own table that browsers can't read.
 - Uploaded photos and recordings are checked by their content, and recordings play only through short-lived signed links.
 - A sign-in link never replaces the passport on a phone that didn't ask for it.

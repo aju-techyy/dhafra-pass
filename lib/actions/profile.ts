@@ -35,3 +35,21 @@ export async function setDisplayName(raw: unknown): Promise<SetNameResult> {
   if (error) return { ok: false, error: "failed" };
   return { ok: true };
 }
+
+const interestsSchema = z.array(z.uuid()).max(12);
+
+/** Categories the visitor likes; only used to order /discover (RLS: own row). */
+export async function saveInterests(raw: unknown): Promise<{ ok: boolean }> {
+  const parsed = interestsSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false };
+  const { error } = await supabase
+    .from("profiles")
+    .update({ interests: [...new Set(parsed.data)] })
+    .eq("id", user.id);
+  return { ok: !error };
+}

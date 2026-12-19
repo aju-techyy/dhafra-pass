@@ -30,6 +30,16 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         >
           {t("start")}
         </Link>
+        <Link
+          href="/discover"
+          className={buttonVariants({
+            variant: "outline",
+            size: "lg",
+            className: "min-h-14 w-full text-base sm:w-auto sm:px-8",
+          })}
+        >
+          {t("discover")}
+        </Link>
       </main>
       <footer className="mx-auto flex w-full max-w-3xl flex-wrap gap-x-6 px-4 pb-6">
         <Link

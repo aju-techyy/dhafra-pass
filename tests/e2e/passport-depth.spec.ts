@@ -320,6 +320,25 @@ test("a kept passport opens on a second phone and takes its stamps along", async
   );
   expect(used.error).toBeNull();
 
+  // On the second phone they also followed someone and wrote to them.
+  const { id: stallId } = await host("mariam");
+  const follow = await admin
+    .from("follows")
+    .insert({ visitor_id: otherId, host_id: stallId });
+  expect(follow.error).toBeNull();
+  const { data: asked, error: askError } = await admin
+    .from("enquiries")
+    .insert({
+      visitor_id: otherId,
+      host_id: stallId,
+      kind: "question",
+      message: "Written on the second phone",
+      request_id: randomUUID(),
+    })
+    .select("id")
+    .single();
+  expect(askError).toBeNull();
+
   // A link nobody asked for on this phone must not replace its passport.
   await page2.goto(await openLink());
   await expect(page2).toHaveURL(/\/en\/me\?problem=browser/);
@@ -348,6 +367,16 @@ test("a kept passport opens on a second phone and takes its stamps along", async
     .eq("visitor_id", id)
     .order("round");
   expect(rounds).toEqual([{ round: 1 }, { round: 2 }]);
+
+  // The follow and the conversation came along.
+  await page2.goto("/en/people");
+  await expect(page2.getByTestId("following-list")).toContainText("Mariam");
+  await page2.goto(`/en/messages/${asked!.id}`);
+  await expect(page2.getByTestId("message-mine")).toContainText(
+    "Written on the second phone",
+  );
+  // A kept passport isn't asked to be kept again.
+  await expect(page2.getByTestId("keep-prompt")).toHaveCount(0);
 
   // The session cookie came from the server and is long-lived.
   const cookie = (await second.cookies()).find((c) =>

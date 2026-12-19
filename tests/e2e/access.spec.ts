@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 /**
@@ -61,6 +61,8 @@ const PRIVATE = [
   "/host/stamp",
   "/host/scan",
   "/host/visitors",
+  "/host/messages",
+  `/host/messages/${randomUUID()}`,
   "/host/manage",
   "/host/manage/profile",
   "/host/manage/offerings",
@@ -83,6 +85,9 @@ test("signed out: typing a private address leads to sign-in or the start page", 
     "achievements",
     "me",
     "me/code",
+    "people",
+    "messages",
+    "discover/interests",
   ]) {
     await page.goto(`/en/${path}`);
     await expect(page).toHaveURL(/\/en\/start$/);

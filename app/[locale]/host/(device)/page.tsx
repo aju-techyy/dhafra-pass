@@ -1,8 +1,9 @@
-import { QrCode, ScanLine, Store, Users } from "lucide-react";
+import { MessageCircle, QrCode, ScanLine, Store, Users } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SampleBadge } from "@/components/common/badges";
 import { NeedsSignalLink } from "@/components/host/needs-signal-link";
 import { AppHeader } from "@/components/layout/app-header";
+import { UnreadBadge } from "@/components/messages/unread-badge";
 import { HostOfflineReady } from "@/components/offline/host-offline-ready";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -59,6 +60,7 @@ export default async function HostHomePage({
                         )}
                       >
                         {pick(x.name, locale)}
+                        {x.id !== host.id && <UnreadBadge hostId={x.id} />}
                       </Link>
                     </li>
                   ))}
@@ -111,6 +113,17 @@ export default async function HostHomePage({
             />
 
             <nav aria-label={t("more")} className="grid grid-cols-2 gap-3">
+              <NeedsSignalLink
+                href={`/host/messages?h=${host.id}`}
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "lg" }),
+                  "col-span-2 min-h-14 flex-wrap text-base ring-1 ring-border",
+                )}
+              >
+                <MessageCircle aria-hidden="true" />
+                {t("messages")}
+                <UnreadBadge hostId={host.id} />
+              </NeedsSignalLink>
               {(
                 [
                   ["/host/visitors", t("myVisitors"), Users],

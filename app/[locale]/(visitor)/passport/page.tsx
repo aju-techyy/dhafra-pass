@@ -188,6 +188,12 @@ export default async function PassportPage({
             <ScanLine aria-hidden="true" />
             {t("collect")}
           </Link>
+          <Link
+            href="/discover"
+            className="inline-flex min-h-touch items-center font-medium underline underline-offset-4"
+          >
+            {t("discover")}
+          </Link>
         </section>
       ) : (
         <section

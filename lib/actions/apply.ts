@@ -1,9 +1,6 @@
 "use server";
 
-import { createHmac } from "node:crypto";
-import { headers } from "next/headers";
 import { z } from "zod";
-import { visitorCodeSecret } from "@/lib/crypto/visitor-code";
 import {
   fieldErrors,
   freeSlug,
@@ -12,7 +9,7 @@ import {
   setCategories,
   type FieldErrorCode,
 } from "@/lib/hosts/host-fields";
-import { takeAttempt } from "@/lib/limits";
+import { networkKey, takeAttempt } from "@/lib/limits";
 import { normalisePhone } from "@/lib/pairing/phone";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { bothLanguages } from "@/lib/validation";
@@ -41,15 +38,6 @@ export type ApplyState = {
   errors?: Partial<Record<string, FieldErrorCode>>;
 };
 
-/** Rate-limit key for this network. The address itself is never stored. */
-async function networkKey(): Promise<string> {
-  const forwarded = (await headers()).get("x-forwarded-for") ?? "unknown";
-  const hash = createHmac("sha256", visitorCodeSecret())
-    .update(`apply|${forwarded.split(",")[0].trim()}`)
-    .digest("hex");
-  return `apply:${hash.slice(0, 32)}`;
-}
-
 export async function applyToHost(
   _prev: ApplyState,
   formData: FormData,
@@ -67,7 +55,7 @@ export async function applyToHost(
   const admin = createAdminClient();
   let hostId: string | null = null;
   try {
-    if (!(await takeAttempt(admin, await networkKey(), 10, 60 * 60)))
+    if (!(await takeAttempt(admin, await networkKey("apply"), 10, 60 * 60)))
       return { ok: false, errors: { form: "rate_limited" } };
 
     const name = bothLanguages(v.nameEn, v.nameAr);

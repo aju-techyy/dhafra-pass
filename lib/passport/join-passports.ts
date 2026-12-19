@@ -5,7 +5,7 @@ import { refreshProgress } from "@/lib/data/progress";
 
 /**
  * A visitor collected stamps on a second phone, then opened their kept passport
- * there: move those stamps and used rewards into the kept one
+ * there: move those stamps, used rewards, follows and messages into the kept one
  * and remove the temporary passport.
  *
  * Both ids must come from verified sessions of the same browser, and `from` must
@@ -45,20 +45,23 @@ export async function joinPassports(
   }
 
   await moveRedemptions(admin, from, into);
+  await moveNetwork(admin, from, into);
   await refreshProgress(into);
 
   const { data: names } = await admin
     .from("profiles")
-    .select("id, display_name")
+    .select("id, display_name, interests")
     .in("id", [from, into]);
-  const name = (id: string) =>
-    names?.find((p) => p.id === id)?.display_name as string | null | undefined;
-  if (!name(into) && name(from)) {
-    await admin
-      .from("profiles")
-      .update({ display_name: name(from) })
-      .eq("id", into);
-  }
+  const old = names?.find((p) => p.id === from);
+  const kept = names?.find((p) => p.id === into);
+  const fill = {
+    ...(!kept?.display_name &&
+      old?.display_name && { display_name: old.display_name }),
+    ...(!kept?.interests?.length &&
+      old?.interests?.length && { interests: old.interests }),
+  };
+  if (Object.keys(fill).length > 0)
+    await admin.from("profiles").update(fill).eq("id", into);
 
   const { error } = await admin.auth.admin.deleteUser(from);
   if (error) throw new Error(`joinPassports: ${error.message}`);
@@ -89,6 +92,36 @@ async function moveRedemptions(
       .from("redemptions")
       .update({ visitor_id: into, round })
       .eq("id", r.id);
+    if (moveError) throw new Error(`joinPassports: ${moveError.message}`);
+  }
+}
+
+/** Follows and conversations with hosts. */
+async function moveNetwork(
+  admin: SupabaseClient,
+  from: string,
+  into: string,
+): Promise<void> {
+  const { data: follows, error } = await admin
+    .from("follows")
+    .select("host_id, created_at")
+    .eq("visitor_id", from);
+  if (error) throw new Error(`joinPassports: ${error.message}`);
+  if (follows.length > 0) {
+    const { error: followError } = await admin.from("follows").upsert(
+      follows.map((f) => ({ ...f, visitor_id: into })),
+      { onConflict: "visitor_id,host_id", ignoreDuplicates: true },
+    );
+    if (followError) throw new Error(`joinPassports: ${followError.message}`);
+  }
+  for (const [table, column] of [
+    ["enquiries", "visitor_id"],
+    ["enquiry_messages", "sender_id"],
+  ] as const) {
+    const { error: moveError } = await admin
+      .from(table)
+      .update({ [column]: into })
+      .eq(column, from);
     if (moveError) throw new Error(`joinPassports: ${moveError.message}`);
   }
 }

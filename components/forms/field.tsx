@@ -9,6 +9,7 @@ const boxClass =
   "w-full rounded-lg border border-input bg-transparent px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 export const selectClass = cn(boxClass, "h-11");
+export const areaClass = cn(boxClass, "min-h-24 py-2");
 
 /** Label, text input (or text area), hint and error, wired together. */
 export function TextField({
@@ -55,7 +56,7 @@ export function TextField({
     <div className={cn("flex flex-col gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       {multiline ? (
-        <textarea {...shared} className={cn(boxClass, "min-h-24 py-2")} />
+        <textarea {...shared} className={areaClass} />
       ) : (
         <Input
           {...shared}

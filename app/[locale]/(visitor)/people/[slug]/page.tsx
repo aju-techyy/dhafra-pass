@@ -1,8 +1,9 @@
-import { Gift, Lock } from "lucide-react";
+import { CalendarPlus, Gift, Lock, MessageCircle, Plus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HostAvatar } from "@/components/common/avatar";
 import { Pill, SampleBadge, YoungBadge } from "@/components/common/badges";
+import { FollowButton } from "@/components/network/follow-button";
 import { MotifIcon } from "@/components/stamp/motifs";
 import { Stamp } from "@/components/stamp/stamp";
 import { StoryContent } from "@/components/stories/story-content";
@@ -21,6 +22,7 @@ import {
   type StoryMeta,
   type UnlockedStory,
 } from "@/lib/data/hosts";
+import { isFollowing } from "@/lib/data/network";
 import { pick } from "@/lib/data/types";
 import { formatAmount, formatDay } from "@/lib/format";
 
@@ -38,10 +40,14 @@ export default async function HostProfilePage({
     getViewer(),
     getStoryList(host.id),
   ]);
-  const [lastDay, offerings, rewards] = await Promise.all([
+  // Host phones and organisers look at this page too, but only visitors can
+  // follow, ask and book.
+  const canContact = !viewer || viewer.role === "visitor";
+  const [lastDay, offerings, rewards, following] = await Promise.all([
     viewer ? getMyLastStampDay(viewer.userId, host.id) : null,
     getOfferings(host.id),
     getMyRewards(host.id, viewer?.userId ?? null),
+    viewer && canContact ? isFollowing(viewer.userId, host.id) : false,
   ]);
   const unlocked: UnlockedStory[] | null = lastDay
     ? await getUnlockedStories(host.id, stories)
@@ -77,6 +83,50 @@ export default async function HostProfilePage({
       </header>
 
       {bio && <p className="text-base leading-relaxed">{bio}</p>}
+
+      {canContact && (
+        <div className="flex flex-wrap gap-2" data-testid="host-actions">
+          {viewer ? (
+            <FollowButton hostId={host.id} name={name} following={following} />
+          ) : (
+            // No passport yet: start one, then come back here.
+            <Link
+              href={`/start?returnTo=${encodeURIComponent(`/${locale}/people/${slug}`)}`}
+              className={buttonVariants({
+                size: "lg",
+                className: "min-h-12 px-5",
+              })}
+            >
+              <Plus aria-hidden="true" />
+              {t("follow")}
+            </Link>
+          )}
+          <Link
+            href={`/people/${slug}/ask`}
+            className={buttonVariants({
+              variant: "outline",
+              size: "lg",
+              className: "min-h-12 px-4",
+            })}
+          >
+            <MessageCircle aria-hidden="true" />
+            {t("ask")}
+          </Link>
+          {offerings.length > 0 && (
+            <Link
+              href={`/people/${slug}/ask?kind=booking`}
+              className={buttonVariants({
+                variant: "outline",
+                size: "lg",
+                className: "min-h-12 px-4",
+              })}
+            >
+              <CalendarPlus aria-hidden="true" />
+              {t("book")}
+            </Link>
+          )}
+        </div>
+      )}
 
       {lastDay && (
         <div className="flex items-center gap-4 rounded-2xl bg-paper p-4 ring-1 ring-border">
@@ -134,7 +184,11 @@ export default async function HostProfilePage({
 
       {rewards.length > 0 && <Rewards rewards={rewards} locale={locale} />}
       {offerings.length > 0 && (
-        <Offerings offerings={offerings} locale={locale} />
+        <Offerings
+          offerings={offerings}
+          locale={locale}
+          askPath={canContact ? `/people/${slug}/ask` : null}
+        />
       )}
     </article>
   );
@@ -222,9 +276,12 @@ async function Rewards({
 async function Offerings({
   offerings,
   locale,
+  askPath,
 }: {
   offerings: OfferingView[];
   locale: string;
+  /** null for viewers who can't book. */
+  askPath: string | null;
 }) {
   const [t, tk, tc] = await Promise.all([
     getTranslations("host"),
@@ -233,8 +290,9 @@ async function Offerings({
   ]);
   return (
     <section
+      id="offerings"
       aria-labelledby="offerings-heading"
-      className="flex flex-col gap-3"
+      className="flex scroll-mt-20 flex-col gap-3"
     >
       <h2 id="offerings-heading" className="text-lg font-semibold">
         {t("offerings")}
@@ -243,10 +301,10 @@ async function Offerings({
         {offerings.map((o) => (
           <li
             key={o.id}
-            className="flex items-start justify-between gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
+            className="flex flex-wrap items-start justify-between gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
             data-testid="offering"
           >
-            <div className="flex flex-col gap-0.5">
+            <div className="flex min-w-40 flex-1 flex-col gap-0.5">
               <h3 className="flex flex-wrap items-center gap-2 font-semibold">
                 {pick(o.title, locale)}
                 {o.isSample && <SampleBadge />}
@@ -259,6 +317,19 @@ async function Offerings({
               <p className="shrink-0 font-semibold">
                 {tc("aed", { amount: formatAmount(o.priceAed, locale) })}
               </p>
+            )}
+            {askPath && (
+              <Link
+                href={`${askPath}?kind=booking&offering=${o.id}`}
+                aria-label={t("bookItem", { item: pick(o.title, locale) })}
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "min-h-touch w-full",
+                })}
+              >
+                {t("book")}
+              </Link>
             )}
           </li>
         ))}

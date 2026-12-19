@@ -27,7 +27,8 @@ export function BottomNav() {
           const active =
             pathname === href ||
             pathname.startsWith(`${href}/`) ||
-            (key === "collections" && pathname === "/achievements");
+            (key === "collections" && pathname === "/achievements") ||
+            (key === "people" && pathname.startsWith("/discover"));
           const isCollect = key === "collect";
           return (
             <li key={href}>

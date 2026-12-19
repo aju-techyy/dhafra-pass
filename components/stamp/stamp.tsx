@@ -46,7 +46,8 @@ function arc(r: number, top: boolean): string {
 
 export type StampProps = {
   host: Pick<HostSummary, "id" | "name" | "town" | "categories">;
-  day: string;
+  /** Left out: no date and clean edges, for a stamp not collected yet. */
+  day?: string;
   event?: EventView | null;
   /** Rendered width/height in px (the art scales). */
   size?: number;
@@ -67,7 +68,7 @@ export function Stamp({
   label,
 }: StampProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const seed = hash(`${host.id}|${day}`);
+  const seed = hash(`${host.id}|${day ?? ""}`);
   const rotation = (seed % 15) - 7; // −7°…+7°
   const primary = host.categories[0];
   const icon: CategoryIcon = primary?.icon ?? "sadu";
@@ -79,7 +80,8 @@ export function Stamp({
     : null;
 
   const nameEn = host.name.en.toUpperCase();
-  const bottom = `${host.town.name.en.toUpperCase()} · ${stampDate(day)}`;
+  const town = host.town.name.en.toUpperCase();
+  const bottom = day ? `${town} · ${stampDate(day)}` : town;
   const nameSize = nameEn.length > 18 ? 11 : 13.5;
 
   return (
@@ -132,7 +134,7 @@ export function Stamp({
 
       <g
         transform={`rotate(${rotation} ${C} ${C})`}
-        filter={`url(#ink-${uid})`}
+        filter={day ? `url(#ink-${uid})` : undefined}
         opacity={pending ? 0.6 : 0.92}
       >
         {ring && event && (

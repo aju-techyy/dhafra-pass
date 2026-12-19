@@ -7,6 +7,9 @@ const dayFormatter = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
+/** Today in Al Dhafra as YYYY-MM-DD. */
+export const dubaiToday = () => dubaiDay(Date.now());
+
 /** Calendar day in Asia/Dubai as YYYY-MM-DD. */
 export function dubaiDay(ms: number): string {
   return dayFormatter.format(new Date(ms));

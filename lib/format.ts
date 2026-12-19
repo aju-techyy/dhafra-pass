@@ -38,6 +38,17 @@ export function formatTime(ms: number, locale: string): string {
   }).format(new Date(ms));
 }
 
+/** "20 Dec, 14:05" in Al Dhafra time, for messages. */
+export function formatDayTime(ms: number, locale: string): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Dubai",
+  }).format(new Date(ms));
+}
+
 /** Dirhams without the currency: "25", "25.50", "1,250". */
 export function formatAmount(aed: number, locale: string): string {
   return new Intl.NumberFormat(intlLocale(locale), {
