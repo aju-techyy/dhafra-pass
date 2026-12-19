@@ -465,7 +465,7 @@ test("someone applies online, an organiser approves, the link pairs their phone"
     .single();
   const hours = (Date.parse(stored!.expires_at) - Date.now()) / 3_600_000;
   expect(hours).toBeGreaterThan(23.9);
-  expect(hours).toBeLessThanOrEqual(24);
+  expect(hours).toBeLessThan(24.1); // the server's clock may be a little ahead
 
   // The family opens it on their phone: paired, and only once.
   const pairPath = new URL(new URL(pairUrl).pathname, baseURL).toString();

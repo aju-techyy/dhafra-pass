@@ -365,7 +365,11 @@ test("keep options: only what is set up is shown, and links are one-time", async
   const page = await ctx.newPage();
   await page.goto("/en/start/open?problem=link");
   await expect(page.getByTestId("keep-problem")).toContainText("expired");
-  if (process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED !== "true") {
+  // A deployed site has its own settings, so this only holds for a local build.
+  if (
+    !process.env.E2E_BASE_URL &&
+    process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED !== "true"
+  ) {
     await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
   }
   await page.goto("/api/auth/callback?token_hash=not-a-real-token&type=email");
