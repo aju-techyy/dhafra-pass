@@ -67,6 +67,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 9. `supabase/migrations/0008_network.sql` (interests, follows, questions and bookings; the result is one row, all true). Run it **before** deploying the code that uses it
 10. `supabase/migrations/0009_story_archive.sql` (stories heard, and the "translated" mark; the result is one row, all true). Run it **before** deploying the code that uses it
 11. `supabase/migrations/0010_impact.sql` (the totals for the live board; the result is one row, all true). Run it **before** deploying the code that uses it
+12. `supabase/migrations/0011_heartbeat_lockdown.sql` (no browser access to the keep-alive table; the result is one row, all true)
 
 All files are safe to re-run. Then create an organiser account in Authentication → Users → Add user (auto-confirm) and make it an admin:
 

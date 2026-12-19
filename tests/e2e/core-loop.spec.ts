@@ -306,6 +306,8 @@ test("RLS: the browser key can't read secrets, transcripts or other people's sta
     .select("token_hash")
     .limit(1);
   expect(tokens.data ?? []).toHaveLength(0);
+  const beats = await anon.from("heartbeat").select("id").limit(1);
+  expect(beats.error?.message ?? "").toMatch(/permission denied/);
   expect(createHash("sha256").update("x").digest("hex")).toHaveLength(64);
 });
 
