@@ -5,8 +5,8 @@
 /*
  * DHAFRA PASS DESIGN TOKENS: the ONE place for colours, type, radii,
  * shadows and motion. Components never hard-code colours or fonts.
- * v1 = clean neutral theme. The real visual identity (Phase 8) is
- * applied by changing the values below, not the components.
+ * Colours come from Al Sadu weaving and the Liwa landscape: night, Sadu red,
+ * saffron, palm green, warm sand and dune. Saffron always carries night text.
  */
 
 /* `dark:` only applies inside a .dark class (we don't ship dark mode in v1),
@@ -15,50 +15,55 @@
 
 :root {
   /* Surfaces & text */
-  --background: oklch(0.985 0.002 85);
-  --foreground: oklch(0.2 0.01 60);
-  --card: oklch(1 0 0);
+  --background: #fff3dc;
+  --foreground: #1d2a57;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.955 0.004 85);
-  --muted-foreground: oklch(0.47 0.01 60);
-  --border: oklch(0.9 0.006 85);
-  --input: oklch(0.88 0.006 85);
-  --ring: oklch(0.55 0.12 50);
+  --muted: #f9e7c4;
+  --muted-foreground: #575372;
+  --border: #ebd5a6;
+  --input: #d6b877;
+  --ring: #1d2a57;
 
   /* Actions */
-  --primary: oklch(0.27 0.02 60);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.95 0.006 85);
+  --primary: #f2b233;
+  --primary-foreground: #1d2a57;
+  --secondary: #f9e7c4;
   --secondary-foreground: var(--foreground);
-  --accent: oklch(0.95 0.02 70);
+  --accent: #fce2a8;
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.55 0.2 27);
+  --destructive: #ad1f2b;
 
   /* Status */
-  --success: oklch(0.52 0.12 150);
-  --warning: oklch(0.7 0.14 75);
-  --sample: oklch(0.55 0.13 60); /* 4.5:1 with its text */
-  --sample-foreground: oklch(0.99 0 0);
+  --success: #1f7a5a;
+  --warning: #965300;
+  --sample: #8f4d00; /* 4.5:1 with its text */
+  --sample-foreground: #ffffff;
 
   /* Passport & stamps */
-  --paper: oklch(0.975 0.012 85);
-  --ink: oklch(0.42 0.13 35);
-  --ink-muted: oklch(0.7 0.02 60);
+  --paper: #fffaee;
+  --ink: #b8323b;
+  --ink-muted: #9a8f86;
+
+  /* Outline of sticker stamps, and the hard edge under chunky buttons */
+  --outline: #14182b;
+  --press: #dcbd80;
+  --press-primary: #b87a0c;
 
   /* Category ink (one per category, used by stamp artwork) */
-  --cat-crafts: oklch(0.45 0.14 20);
-  --cat-palm-date: oklch(0.45 0.1 130);
-  --cat-table: oklch(0.5 0.13 55);
-  --cat-sands: oklch(0.58 0.12 70);
-  --cat-stories: oklch(0.4 0.1 300);
-  --cat-coast: oklch(0.45 0.1 230);
+  --cat-crafts: #b8323b;
+  --cat-palm-date: #1f7a5a;
+  --cat-table: #a34d12;
+  --cat-sands: #8f6200;
+  --cat-stories: #5f3a8f;
+  --cat-coast: #1c5f94;
 
   /* Event-edition rings (events.color_token points at these names) */
-  --event-liwa: oklch(0.55 0.16 45);
-  --event-dhafra: oklch(0.45 0.12 160);
-  --event-default: oklch(0.45 0.1 260);
+  --event-liwa: #b5441a;
+  --event-dhafra: #17694d;
+  --event-default: #1d2a57;
 
   /* Charts (shadcn) */
   --chart-1: var(--cat-crafts);
@@ -68,7 +73,7 @@
   --chart-5: var(--cat-coast);
 
   /* Shape */
-  --radius: 0.75rem;
+  --radius: 0.875rem;
 
   /* Sidebar (shadcn, unused in v1 but kept consistent) */
   --sidebar: var(--card);
@@ -83,15 +88,37 @@
   /* Font stacks (font files come from next/font in the locale layout) */
   --font-stack-latin:
     var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+  /* Latin first: that file is on every page already and has no Arabic letters,
+     so Arabic pages don't download a second set of digits and Latin letters. */
   --font-stack-arabic:
-    var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+    var(--font-latin), var(--font-arabic), system-ui, sans-serif;
   --font-stack: var(--font-stack-latin);
+  /* One rounded voice for headings and buttons in both languages */
+  --font-stack-display:
+    var(--font-display), var(--font-latin), var(--font-arabic), system-ui,
+    sans-serif;
 
   /* Motion */
   --duration-fast: 120ms;
   --duration-base: 220ms;
   --duration-slow: 420ms;
   --duration-stamp: 650ms;
+}
+
+/* Desert night: the impact board on a big screen. */
+.theme-night {
+  --background: #1d2a57;
+  --foreground: #fff3dc;
+  --card: #283769;
+  --muted: #33437a;
+  --muted-foreground: #e0d0b0;
+  --border: #46568f;
+  --input: #5d6da6;
+  --ring: #f2b233;
+  --success: #6fd3a8;
+  --warning: #f2b233;
+  --ink: #f2b233;
+  --press: #111a3b;
 }
 
 :root:lang(ar) {
@@ -141,6 +168,8 @@
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-outline: var(--outline);
+  --color-press: var(--press);
   --color-cat-crafts: var(--cat-crafts);
   --color-cat-palm-date: var(--cat-palm-date);
   --color-cat-table: var(--cat-table);
@@ -165,7 +194,10 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --font-sans: var(--font-stack);
-  --font-heading: var(--font-stack);
+  --font-heading: var(--font-stack-display);
+
+  --shadow-press: 0 3px 0 var(--press);
+  --shadow-press-primary: 0 3px 0 var(--press-primary);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -185,9 +217,9 @@
 
   /* Elevation */
   --shadow-card:
-    0 1px 2px oklch(0.2 0.01 60 / 0.06), 0 4px 16px oklch(0.2 0.01 60 / 0.06);
+    0 1px 2px oklch(0.3 0.08 270 / 0.06), 0 4px 16px oklch(0.3 0.08 270 / 0.06);
   --shadow-raised:
-    0 2px 4px oklch(0.2 0.01 60 / 0.08), 0 12px 32px oklch(0.2 0.01 60 / 0.12);
+    0 2px 4px oklch(0.3 0.08 270 / 0.08), 0 12px 32px oklch(0.3 0.08 270 / 0.12);
 
   /* Easing */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -220,8 +252,35 @@
   [lang="en"] {
     font-family: var(--font-stack-latin);
   }
+  :is(h1, h2, h3) {
+    font-family: var(--font-stack-display);
+  }
+  :is(h1, h2, h3):is([lang="ar"], [lang="en"]) {
+    font-family: var(--font-stack-display);
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Al Sadu weaving: a repeating band of diamonds and triangles. */
+  .sadu-band {
+    height: 0.5rem;
+    background: #1d2a57
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 12'%3E%3Cpath fill='%23b8323b' d='M0 0l8 6-8 6zM32 0l-8 6 8 6zM16 0l8 6-8 6-8-6z'/%3E%3Cpath fill='%23fff3dc' d='M16 3l4 3-4 3-4-3z'/%3E%3Cpath fill='%23f2b233' d='M5 0h6L8 2.3zM21 0h6l-3 2.3zM5 12h6L8 9.7zM21 12h6l-3-2.3z'/%3E%3C/svg%3E")
+      repeat-x center / auto 100%;
+  }
+
+  /* A few stars over the desert night. */
+  .night-sky {
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 20%, #fff3dc, transparent),
+      radial-gradient(1px 1px at 34% 60%, #fff3dc, transparent),
+      radial-gradient(1.5px 1.5px at 57% 12%, #f2b233, transparent),
+      radial-gradient(1px 1px at 73% 44%, #fff3dc, transparent),
+      radial-gradient(1.5px 1.5px at 91% 78%, #fff3dc, transparent);
+    background-size: 22rem 16rem;
   }
 }

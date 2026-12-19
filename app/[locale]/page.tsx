@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { BackgroundWord } from "@/components/common/background-word";
 import { AppHeader } from "@/components/layout/app-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
@@ -28,6 +29,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     <>
       <AppHeader />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-8 px-4 py-10">
+        <BackgroundWord word="حياكم" />
         <h1 className="text-display font-bold">{t("title")}</h1>
         <Link
           href="/start"
@@ -48,6 +50,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         >
           {t("discover")}
         </Link>
+        <BackgroundWord word="الظفرة" />
       </main>
       <footer className="mx-auto flex w-full max-w-3xl flex-wrap gap-x-6 px-4 pb-6">
         {links.map(([href, label]) => (

@@ -62,8 +62,9 @@ export default async function PassportPage({
     <div className="flex flex-col gap-6">
       <section
         aria-labelledby="passport-title"
-        className="flex flex-col gap-4 rounded-2xl bg-paper p-5 shadow-card ring-1 ring-border"
+        className="flex flex-col gap-4 overflow-hidden rounded-2xl bg-paper p-5 shadow-card ring-1 ring-border"
       >
+        <div className="sadu-band -mx-5 -mt-5 h-3" aria-hidden="true" />
         <div>
           <p className="text-sm font-medium text-muted-foreground">
             {stats.level ? tl(stats.level) : tl("none")}

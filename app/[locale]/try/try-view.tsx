@@ -90,7 +90,7 @@ function OpenStep({ name, onReady }: { name: string; onReady: () => void }) {
       </div>
       <Button
         size="lg"
-        className="min-h-14 w-full max-w-xs text-base max-sm:border-border max-sm:bg-background max-sm:text-foreground"
+        className="min-h-14 w-full max-w-xs text-base max-sm:border-press max-sm:bg-card max-sm:text-foreground max-sm:shadow-press"
         onClick={onReady}
       >
         {t("ready")}

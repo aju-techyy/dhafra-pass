@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+import {
+  Baloo_Bhaijaan_2,
+  IBM_Plex_Sans,
+  IBM_Plex_Sans_Arabic,
+} from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -13,17 +17,29 @@ import "../globals.css";
 const fontLatin = IBM_Plex_Sans({
   variable: "--font-latin",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
+  // The stand-in font has Arabic letters of its own, which would be used before
+  // fontArabic (see --font-stack-arabic).
+  adjustFontFallback: false,
 });
 
 const fontArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-arabic",
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
   display: "swap",
-  // Four files that English pages rarely need. The browser gets each one when
+  // Two files that English pages rarely need. The browser gets each one when
   // there is text for it.
+  preload: false,
+});
+
+// Headings and buttons, in both languages. One file per alphabet holds every
+// weight; the browser gets only the alphabets on the page.
+const fontDisplay = Baloo_Bhaijaan_2({
+  variable: "--font-display",
+  subsets: ["latin", "arabic"],
+  display: "swap",
   preload: false,
 });
 
@@ -71,7 +87,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${fontLatin.variable} ${fontArabic.variable} h-full`}
+      className={`${fontLatin.variable} ${fontArabic.variable} ${fontDisplay.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>

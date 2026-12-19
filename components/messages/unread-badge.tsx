@@ -18,7 +18,7 @@ export function UnreadBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-xs font-bold text-primary-foreground",
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-xs font-bold text-background",
         className,
       )}
       data-testid="unread-badge"

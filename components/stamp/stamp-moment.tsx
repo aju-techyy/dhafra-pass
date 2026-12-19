@@ -14,6 +14,18 @@ import { useModal } from "@/lib/use-modal";
 import { EarnedList, earnedDuration } from "./earned-list";
 import { Stamp } from "./stamp";
 
+/** Ink splash: where each drop lands, its size and its palette colour. */
+const DROPS = Array.from({ length: 12 }, (_, i) => {
+  const angle = (Math.PI * 2 * i) / 12 + (i % 3) * 0.12;
+  const reach = 150 + (i % 4) * 14;
+  return {
+    x: Math.round(Math.cos(angle) * reach),
+    y: Math.round(Math.sin(angle) * reach),
+    size: 8 + (i % 3) * 5,
+    color: ["var(--primary)", "var(--ink)", "var(--success)"][i % 3],
+  };
+});
+
 export type StampMomentProps = ClaimDone & {
   onCollectAnother?: () => void;
   /** Scanned without signal earlier; shown once it reached the passport. */
@@ -98,7 +110,21 @@ export function StampMoment({
             transition={{ delay: 0.28, duration: 0.7, ease: "easeOut" }}
           />
         )}
+        {!reduce &&
+          (synced || !duplicate) &&
+          DROPS.map((d, i) => (
+            <motion.span
+              key={i}
+              aria-hidden="true"
+              className="absolute rounded-full"
+              style={{ width: d.size, height: d.size, background: d.color }}
+              initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
+              animate={{ x: d.x, y: d.y, scale: 1, opacity: [0, 1, 0] }}
+              transition={{ delay: 0.22, duration: 0.6, ease: "easeOut" }}
+            />
+          ))}
         <motion.div
+          className="relative"
           initial={reduce ? false : { scale: 1.9, opacity: 0, rotate: -14 }}
           animate={{ scale: 1, opacity: 1, rotate: 0 }}
           transition={{

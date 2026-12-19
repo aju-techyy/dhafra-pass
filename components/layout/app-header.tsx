@@ -5,11 +5,11 @@ import { LanguageSwitcher } from "./language-switcher";
 export async function AppHeader({ children }: { children?: React.ReactNode }) {
   const t = await getTranslations("app");
   return (
-    <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+    <header className="sticky top-0 z-30 bg-background">
       <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-3 px-4">
         <Link
           href="/"
-          className="flex min-h-touch items-center text-base font-semibold"
+          className="flex min-h-touch items-center font-heading text-lg font-bold"
         >
           {t("name")}
         </Link>
@@ -18,6 +18,7 @@ export async function AppHeader({ children }: { children?: React.ReactNode }) {
           <LanguageSwitcher />
         </div>
       </div>
+      <div className="sadu-band" aria-hidden="true" />
     </header>
   );
 }

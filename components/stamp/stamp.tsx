@@ -90,6 +90,7 @@ export function Stamp({
       width={size}
       height={size}
       className={className}
+      overflow="visible"
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
@@ -129,8 +130,29 @@ export function Stamp({
         <path id={`top-${uid}`} d={arc(77, true)} />
         <path id={`bottom-${uid}`} d={arc(87, false)} />
         {event && <path id={`event-${uid}`} d={arc(104, true)} />}
-        {event && <path id={`event-b-${uid}`} d={arc(113, false)} />}
+        {event && <path id={`event-b-${uid}`} d={arc(107, false)} />}
       </defs>
+
+      {/* A collected stamp is a sticker: white, thick outline, hard shadow. */}
+      {day && !pending && (
+        <>
+          <circle
+            cx={C}
+            cy={C + 4}
+            r={event ? 119 : 99}
+            fill="var(--outline)"
+            opacity={0.22}
+          />
+          <circle
+            cx={C}
+            cy={C}
+            r={event ? 118 : 98}
+            fill="#fff"
+            stroke="var(--outline)"
+            strokeWidth={3}
+          />
+        </>
+      )}
 
       <g
         transform={`rotate(${rotation} ${C} ${C})`}
@@ -139,7 +161,7 @@ export function Stamp({
       >
         {ring && event && (
           <g style={{ color: ring }} fill="currentColor" stroke="currentColor">
-            <circle cx={C} cy={C} r={116} fill="none" strokeWidth={3} />
+            <circle cx={C} cy={C} r={113.5} fill="none" strokeWidth={3} />
             <circle
               cx={C}
               cy={C}

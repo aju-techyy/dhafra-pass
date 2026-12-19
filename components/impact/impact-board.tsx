@@ -162,7 +162,7 @@ export function ImpactBoard({
                 <dd
                   // A new number slides in.
                   key={value}
-                  className="mt-1 animate-in text-4xl font-bold duration-500 fade-in slide-in-from-bottom-2 @5xl:text-5xl @7xl:text-6xl @[105rem]:text-7xl"
+                  className="mt-1 animate-in font-heading text-4xl font-bold text-ink duration-500 fade-in slide-in-from-bottom-2 @5xl:text-5xl @7xl:text-6xl @[105rem]:text-7xl"
                 >
                   {number.format(value)}
                 </dd>
