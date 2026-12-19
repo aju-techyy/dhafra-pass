@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { isAdmin } from "@/lib/auth/require-admin";
 import { SampleBadge } from "@/components/common/badges";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +13,7 @@ export default async function AdminHostsPage({
 }: PageProps<"/[locale]/admin/hosts">) {
   const { locale } = await params;
   setRequestLocale(locale);
+  if (!(await isAdmin())) return null;
   const t = await getTranslations("admin");
   const hosts = await listHosts();
 

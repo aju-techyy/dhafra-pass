@@ -3,20 +3,13 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getViewer } from "@/lib/auth/viewer";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import {
   hashPairingToken,
   newPairingToken,
   PAIRING_TTL_MS,
 } from "@/lib/pairing/tokens";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-/** Every admin action re-checks the role on the server (never trust the UI). */
-async function requireAdmin() {
-  const viewer = await getViewer();
-  if (!viewer || viewer.role !== "admin") throw new Error("Not authorised");
-  return viewer;
-}
 
 const clean = (max: number) =>
   z

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dubaiDay } from "@/lib/time/dubai";
 import {
@@ -10,9 +11,10 @@ import {
 } from "./mappers";
 import type { CategoryView, HostSummary, TownView } from "./types";
 
-// Admin pages call these only after the layout has confirmed role = admin.
+// These read with the secret key, so each one checks role = admin first.
 
 export async function getOverview() {
+  await requireAdmin();
   const admin = createAdminClient();
   const today = dubaiDay(Date.now());
   const head = { count: "exact" as const, head: true };
@@ -38,6 +40,7 @@ export type AdminHostRow = HostSummary & {
 };
 
 export async function listHosts(): Promise<AdminHostRow[]> {
+  await requireAdmin();
   const { data, error } = await createAdminClient()
     .from("hosts")
     .select(`${HOST_SUMMARY_SELECT}, status, created_at`)
@@ -64,6 +67,7 @@ export type HostFormData = {
 };
 
 export async function getHostForEdit(id: string): Promise<HostFormData | null> {
+  await requireAdmin();
   const { data } = await createAdminClient()
     .from("hosts")
     .select(
@@ -91,6 +95,7 @@ export async function getFormOptions(): Promise<{
   towns: (TownView & { id: string })[];
   categories: (CategoryView & { id: string })[];
 }> {
+  await requireAdmin();
   const admin = createAdminClient();
   const [towns, categories] = await Promise.all([
     admin

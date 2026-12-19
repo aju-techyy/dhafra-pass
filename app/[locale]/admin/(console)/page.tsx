@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { isAdmin } from "@/lib/auth/require-admin";
 import { getOverview } from "@/lib/data/admin";
 
 export default async function AdminOverviewPage({
@@ -6,6 +7,7 @@ export default async function AdminOverviewPage({
 }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
   setRequestLocale(locale);
+  if (!(await isAdmin())) return null;
   const t = await getTranslations("admin");
   const o = await getOverview();
 

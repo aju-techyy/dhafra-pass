@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { isAdmin } from "@/lib/auth/require-admin";
 import { z } from "zod";
 import { getFormOptions, getHostForEdit } from "@/lib/data/admin";
 import { HostForm } from "../host-form";
@@ -9,6 +10,7 @@ export default async function EditHostPage({
 }: PageProps<"/[locale]/admin/hosts/[id]">) {
   const { locale, id } = await params;
   setRequestLocale(locale);
+  if (!(await isAdmin())) return null;
   if (!z.uuid().safeParse(id).success) notFound();
 
   const [t, options, host] = await Promise.all([
