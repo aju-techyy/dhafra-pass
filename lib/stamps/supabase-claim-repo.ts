@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { one } from "@/lib/data/mappers";
+import { recordProgress } from "@/lib/data/progress";
 import type { ClaimHost, ClaimRepo, StoredStamp } from "./claim-service";
 
 type Row = Record<string, unknown>;
@@ -131,6 +132,8 @@ export function supabaseClaimRepo(admin: SupabaseClient): ClaimRepo {
       }
       return toStored(data);
     },
+
+    recordProgress: (visitorId) => recordProgress(admin, visitorId),
 
     async visitorStats(visitorId) {
       const { data, error } = await admin

@@ -34,6 +34,24 @@ export type StampView = {
   event: EventView | null;
 };
 
+/** A completed collection, as shown in the stamp moment and on its page. */
+export type EarnedCollection = {
+  slug: string;
+  name: Bilingual;
+  description: Bilingual;
+  /** Category motif, or null for town, event and curated collections. */
+  icon: CategoryIcon | null;
+  /** Name of a colour token in globals.css, e.g. "cat-crafts". */
+  colorToken: string;
+};
+
+export type EarnedAchievement = {
+  slug: string;
+  name: Bilingual;
+  description: Bilingual;
+  icon: string;
+};
+
 export function pick(text: Bilingual, locale: string): string {
   return locale === "ar" ? text.ar || text.en : text.en || text.ar;
 }

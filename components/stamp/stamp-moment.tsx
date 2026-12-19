@@ -7,33 +7,38 @@ import { SampleBadge } from "@/components/common/badges";
 import { NamePrompt } from "@/components/passport/name-prompt";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { pick, type StampView } from "@/lib/data/types";
-import type { Level } from "@/lib/progress/levels";
+import { canKeepPassport } from "@/lib/auth/keep-options";
+import { pick } from "@/lib/data/types";
+import type { ClaimDone } from "@/lib/stamps/claim-outcome";
+import { EarnedList, earnedDuration } from "./earned-list";
 import { Stamp } from "./stamp";
 
-export type StampMomentProps = {
-  stamp: StampView;
-  duplicate: boolean;
-  isFirst: boolean;
-  level: Level | null;
-  needsName: boolean;
+export type StampMomentProps = ClaimDone & {
   onCollectAnother?: () => void;
+  /** Scanned without signal earlier; shown once it reached the passport. */
+  synced?: boolean;
+  /** Synced stamps are shown one after the other. */
+  onContinue?: () => void;
 };
 
 /**
  * Full-screen stamp moment: the stamp presses down with an ink burst (+ haptic),
- * then the host's name, the story link and any new level appear one by one.
+ * then the host's name and any new collections, achievements and level pop in
+ * one by one, followed by the story link.
  */
 export function StampMoment({
   stamp,
   duplicate,
   isFirst,
-  level,
   needsName,
+  isAnonymous,
+  newlyEarned,
   onCollectAnother,
+  synced = false,
+  onContinue,
 }: StampMomentProps) {
   const t = useTranslations("claim");
-  const tl = useTranslations("levels");
+  const tk = useTranslations("keep");
   const locale = useLocale();
   const reduce = useReducedMotion() ?? false;
   const [askName, setAskName] = useState(needsName);
@@ -49,11 +54,13 @@ export function StampMoment({
     }
   }, [duplicate]);
 
-  const headline = duplicate
-    ? t("duplicate", { name })
-    : isFirst
-      ? t("firstStamp")
-      : t("metHost", { name });
+  const headline = synced
+    ? t("synced", { name })
+    : duplicate
+      ? t("duplicate", { name })
+      : isFirst
+        ? t("firstStamp")
+        : t("metHost", { name });
 
   // Staggered reveal; instant when the user prefers reduced motion.
   const reveal = (i: number) =>
@@ -74,7 +81,7 @@ export function StampMoment({
       data-testid="stamp-moment"
     >
       <div className="relative mt-4 flex items-center justify-center">
-        {!reduce && !duplicate && (
+        {!reduce && (synced || !duplicate) && (
           <motion.span
             aria-hidden="true"
             className="absolute size-64 rounded-full"
@@ -132,17 +139,21 @@ export function StampMoment({
             {t("eventEdition", { event: pick(stamp.event.name, locale) })}
           </motion.p>
         )}
-        {level && (
-          <motion.p
-            className="text-lg font-semibold"
-            {...reveal(3)}
-            data-testid="level-up"
-          >
-            {t("levelUp", { level: tl(level) })}
-          </motion.p>
-        )}
+        <EarnedList earned={newlyEarned} reduce={reduce} />
 
-        <motion.div className="mt-2 flex w-full flex-col gap-2" {...reveal(4)}>
+        <motion.div
+          className="mt-2 flex w-full flex-col gap-2"
+          {...(reduce
+            ? {}
+            : {
+                initial: { opacity: 0 },
+                animate: { opacity: 1 },
+                transition: {
+                  delay: Math.max(1.2, earnedDuration(newlyEarned)),
+                  duration: 0.3,
+                },
+              })}
+        >
           <Link
             href={`/people/${stamp.host.slug}#stories`}
             className={buttonVariants({
@@ -157,6 +168,18 @@ export function StampMoment({
               onSaved={() => setAskName(false)}
               onLater={() => setAskName(false)}
             />
+          ) : onContinue ? (
+            <button
+              type="button"
+              onClick={onContinue}
+              className={buttonVariants({
+                variant: "outline",
+                size: "lg",
+                className: "min-h-12",
+              })}
+            >
+              {t("continue")}
+            </button>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <Link
@@ -194,6 +217,18 @@ export function StampMoment({
                 </Link>
               )}
             </div>
+          )}
+          {isFirst && isAnonymous && canKeepPassport && !askName && (
+            <Link
+              href="/me#keep"
+              className="mt-2 flex min-h-touch flex-col gap-0.5 rounded-2xl bg-card p-4 text-start ring-1 ring-border"
+              data-testid="keep-offer"
+            >
+              <span className="font-semibold">{tk("title")}</span>
+              <span className="text-sm text-muted-foreground">
+                {tk("body")}
+              </span>
+            </Link>
           )}
         </motion.div>
       </div>

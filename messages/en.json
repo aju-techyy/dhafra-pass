@@ -42,7 +42,11 @@
     "label": "Main",
     "passport": "Passport",
     "collect": "Collect",
-    "people": "People"
+    "people": "People",
+    "collections": "Collections",
+    "achievements": "Achievements",
+    "me": "Me",
+    "progress": "Collections and achievements"
   },
   "levels": {
     "guest": "Guest",
@@ -66,7 +70,16 @@
     "eventEdition": "{event} edition",
     "syncedLater": "Synced later",
     "viewHost": "See {name}",
-    "nameLabel": "Add your name"
+    "nameLabel": "Add your name",
+    "statTowns": "Towns",
+    "statCollections": "Collections",
+    "statAchievements": "Achievements",
+    "ofTotal": "{count} of {total}",
+    "almostThere": "Almost there",
+    "earnedHeading": "Earned",
+    "seeAll": "See all",
+    "levelProgress": "Next level",
+    "events": "{count, plural, =1 {# event attended} other {# events attended}}"
   },
   "scan": {
     "title": "Collect a stamp",
@@ -108,10 +121,14 @@
       "rate_limited": "Too many tries. Wait a few minutes and try again.",
       "offline_limit": "Too many stamps synced later today. Collect the next one while online.",
       "no_session": "Couldn't open your passport. Try again.",
-      "network": "No connection. Try again when you're online.",
+      "network": "No connection. Scan the QR code instead of typing: it's saved until you're online.",
       "unknown": "Something went wrong. Try again."
     },
-    "scanAgain": "Scan again"
+    "scanAgain": "Scan again",
+    "collectionDone": "Collection complete!",
+    "achievementEarned": "Achievement earned",
+    "synced": "{name}'s stamp is in your passport!",
+    "continue": "Continue"
   },
   "people": {
     "title": "People you've met",
@@ -146,7 +163,8 @@
     "done": "Done",
     "preparing": "Getting your stamp ready…",
     "secretError": "Couldn't load your stamp. Connect to the internet once and try again.",
-    "insecure": "This screen needs a secure connection (https or localhost)."
+    "insecure": "This screen needs a secure connection (https or localhost).",
+    "offlineReady": "Ready to use without signal"
   },
   "pair": {
     "title": "Pair this phone",
@@ -231,5 +249,70 @@
     "errorTitle": "Something went wrong",
     "errorBody": "Please try again. If it keeps happening, reload the page.",
     "tryAgain": "Try again"
+  },
+  "collections": {
+    "title": "{done} of {total} collections complete",
+    "progress": "{current} of {target}",
+    "complete": "Complete!",
+    "completedOn": "Completed {date}",
+    "event": {
+      "upcoming": "Starts {date}",
+      "open": "Until {date}",
+      "ended": "Ended {date}"
+    },
+    "unavailable": "Collections couldn't load. Try again in a moment."
+  },
+  "achievements": {
+    "title": "{earned} of {total} achievements earned",
+    "progress": "{current} of {target}",
+    "earned": "Earned!",
+    "earnedOn": "Earned {date}",
+    "unavailable": "Achievements couldn't load. Try again in a moment."
+  },
+  "offline": {
+    "offline": "You're offline",
+    "waiting": "{count, plural, =1 {# stamp} other {# stamps}} waiting to sync",
+    "waitingTitle": "Waiting to sync",
+    "scannedAt": "Scanned at {time}",
+    "savedTitle": "Saved on your phone!",
+    "savedBody": "No signal right now. Your stamp lands in your passport as soon as you're back online.",
+    "notAdded": "Scan from {time} wasn't added."
+  },
+  "me": {
+    "title": "You",
+    "impact": "You met {people, plural, =1 {# local person} other {# local people}} in {towns, plural, =1 {# town} other {# towns}}.",
+    "impactNone": "Meet your first host to start your story."
+  },
+  "keep": {
+    "title": "Keep your passport",
+    "body": "Open it on any phone and never lose a stamp.",
+    "google": "Continue with Google",
+    "or": "or",
+    "emailLabel": "Your email",
+    "sendLink": "Email me a link",
+    "sending": "Sending…",
+    "sentTitle": "Check your email",
+    "sentBody": "Tap the link we sent to <email></email>, on this phone.",
+    "otherEmail": "Use another email",
+    "openOther": "Email me a link to that passport",
+    "openGoogle": "Open that passport",
+    "haveOne": "I already have a passport",
+    "openTitle": "Open your passport",
+    "startNew": "Start a new passport instead",
+    "kept": "Your passport is safe",
+    "justKept": "Done! Your passport is safe",
+    "problems": {
+      "taken": "That email already has a passport.",
+      "unknown_email": "No passport with that email yet.",
+      "limit": "Too many emails sent. Wait a few minutes and try again.",
+      "invalid": "Check the email address.",
+      "failed": "That didn't work. Try again."
+    },
+    "returned": {
+      "google_taken": "That Google account already has a passport. Open it here and the stamps on this phone join it.",
+      "cancelled": "Nothing changed. Try again whenever you like.",
+      "browser": "Open the link in the same browser where you asked for it.",
+      "link": "That link has expired or was already used. Ask for a new one."
+    }
   }
 }

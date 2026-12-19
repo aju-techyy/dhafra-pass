@@ -1,10 +1,12 @@
 "use client";
 
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { createClient } from "./client";
+import { keepSessionCookie } from "./keep-session-cookie";
 
 export type EnsureSessionResult =
   | { ok: true; created: boolean }
-  | { ok: false; error: "rate_limited" | "failed" };
+  | { ok: false; error: "rate_limited" | "failed" | "offline" };
 
 // Auth error codes meaning "this session's user no longer exists on the server".
 const GONE = new Set(["user_not_found", "session_not_found", "bad_jwt"]);
@@ -21,6 +23,7 @@ export async function ensureVisitorSession(): Promise<EnsureSessionResult> {
   const supabase = createClient();
   const {
     data: { session },
+    error: sessionError,
   } = await supabase.auth.getSession();
 
   if (session) {
@@ -30,12 +33,21 @@ export async function ensureVisitorSession(): Promise<EnsureSessionResult> {
     await supabase.auth.signOut({ scope: "local" });
   }
 
+  // The stored session couldn't be refreshed because the network dropped. The
+  // passport still exists, so never start a new one over it.
+  if (!session && isAuthRetryableFetchError(sessionError)) {
+    return { ok: false, error: "offline" };
+  }
+
   const { error } = await supabase.auth.signInAnonymously();
   if (error) {
+    if (isAuthRetryableFetchError(error) && error.status !== 429)
+      return { ok: false, error: "offline" };
     return {
       ok: false,
       error: error.status === 429 ? "rate_limited" : "failed",
     };
   }
+  await keepSessionCookie();
   return { ok: true, created: true };
 }

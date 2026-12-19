@@ -11,11 +11,13 @@ Built by team **2Stacked** for the Tatweer Hackathon, Edition 2 (Track 2: Commun
 1. **Visitor** opens the web app and starts a passport (one tap, a name, no email).
 2. **Host** (paired by an organiser with a one-time QR) taps **Show my stamp**: a QR that changes every 30 seconds, computed on the host's own phone (works offline).
 3. Visitor scans it (in-app scanner, the phone camera, or by typing the code under the QR). The server checks the code's HMAC and time window, so a screenshot stops working within about a minute.
-4. The stamp lands in the passport and the host's story unlocks.
+4. The stamp lands in the passport and the host's story unlocks, along with any collection, achievement or level it completes.
+
+**Without signal:** the host's stamp screen opens and keeps rotating offline. A visitor's scan is saved on their phone, shown as "Waiting to sync", and added when the phone is back online (within 24 hours, at most 5 a day, marked "Synced later").
 
 ## Stack
 
-Next.js 16 (App Router, TypeScript strict) · Tailwind CSS v4 (design tokens in `app/globals.css`) · shadcn/ui (Radix) · next-intl (English + Arabic, RTL) · Supabase (Postgres, Auth, Storage, RLS) · zod · Vitest · Playwright · Vercel (Mumbai `bom1`).
+Next.js 16 (App Router, TypeScript strict) · Tailwind CSS v4 (design tokens in `app/globals.css`) · shadcn/ui (Radix) · next-intl (English + Arabic, RTL) · Supabase (Postgres, Auth, Storage, RLS) · zod · Serwist (service worker) · Vitest · Playwright · Vercel (Mumbai `bom1`).
 
 ## Run it locally (Windows PowerShell)
 
@@ -45,6 +47,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 3. `supabase/migrations/0003_storage.sql`
 4. `supabase/migrations/0004_heartbeat.sql`
 5. `supabase/seed.sql` (towns, categories, events, **sample** hosts and stories)
+6. `supabase/migrations/0005_progress.sql` (collections and achievements, with their data)
 
 All files are safe to re-run. Then create an organiser account in Authentication → Users → Add user (auto-confirm) and make it an admin:
 
@@ -53,20 +56,37 @@ update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'YOUR_EMAIL');
 ```
 
+## Keep your passport (email and Google)
+
+A passport starts with one tap and no sign-up. To open it on another phone, the visitor links an email or a Google account to it. Each option appears only when its flag is `true`.
+
+**Both:** in Supabase → Authentication → URL Configuration, set the Site URL to the live address and add these Redirect URLs: `http://localhost:3000/api/auth/callback` and `https://<your-domain>/api/auth/callback`.
+
+**Email** (`NEXT_PUBLIC_EMAIL_LINK_ENABLED=true`): set up custom SMTP (Authentication → Emails → SMTP Settings), then point the link in two email templates at the app. This lets the link work in any browser:
+
+| Template             | Link                                                              |
+| -------------------- | ----------------------------------------------------------------- |
+| Change Email Address | `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email_change` |
+| Magic Link           | `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email`        |
+
+**Google** (`NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`): create a Google OAuth web client with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, add its ID and secret under Authentication → Sign In / Providers → Google, and turn on **Allow manual linking**.
+
 ## Scripts
 
-| Command                                                 | What it does                                                                                                                                                                     |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                           | Development server                                                                                                                                                               |
-| `npm run build` / `npm start`                           | Production build / serve                                                                                                                                                         |
-| `npm run lint` · `npm run typecheck` · `npm run format` | Code quality                                                                                                                                                                     |
-| `npm test`                                              | Unit tests (stamp codes, claim rules, levels)                                                                                                                                    |
-| `npm run test:e2e`                                      | Browser tests incl. the full core loop against the Supabase project in `.env.local` (creates and deletes its own test users/host). First time: `npx playwright install chromium` |
+| Command                                                 | What it does                                                                                                                                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                           | Development server                                                                                                                                                                                      |
+| `npm run build` / `npm start`                           | Production build / serve                                                                                                                                                                                |
+| `npm run lint` · `npm run typecheck` · `npm run format` | Code quality                                                                                                                                                                                            |
+| `npm test`                                              | Unit tests (stamp codes, claim rules, progress engine, offline rules)                                                                                                                                   |
+| `npm run test:e2e`                                      | Browser tests (core loop, collections, offline, second phone) against the Supabase project in `.env.local` (creates and deletes its own test users/host). First time: `npx playwright install chromium` |
 
 ## Security model (short)
 
 - Row-level security on every table; the browser key can't read host secrets, story transcripts, other visitors' stamps or pairing tokens, and can't change roles.
 - Stamps, host secrets, pairing and admin writes go through server code that checks the caller first.
+- Collections and achievements are worked out and stored by the server; visitors can only read their own.
+- A sign-in link never replaces the passport on a phone that didn't ask for it.
 - Stamp codes: HMAC-SHA256 per host, 30 s steps, accepted window −2/+1 steps; one stamp per visitor per host per day (Asia/Dubai); 20 claims / 10 min rate limit.
 
 ## Keep-alive
@@ -77,4 +97,5 @@ where id = (select id from auth.users where email = 'YOUR_EMAIL');
 
 - [ ] Supabase → Authentication → Rate Limits: raise the **anonymous sign-ins per IP** limit (the whole audience may share one Wi-Fi IP).
 - [ ] `/api/heartbeat` on the live URL returns `{"ok":true}`; Uptime Robot shows "Up".
+- [ ] Host phones: open the host home once on Wi-Fi and wait for "Ready to use without signal".
 - [ ] Host phones: clock set automatically (codes tolerate about ±60 s of drift), screen brightness up.

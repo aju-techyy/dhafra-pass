@@ -11,6 +11,7 @@ import {
   parseManualCode,
   parsePayload,
 } from "@/lib/crypto/stamp-code";
+import type { EarnedAchievement, EarnedCollection } from "@/lib/data/types";
 import { levelFor, type Level } from "@/lib/progress/levels";
 import { dubaiDay } from "@/lib/time/dubai";
 
@@ -59,6 +60,11 @@ export interface ClaimRepo {
   visitorStats(
     visitorId: string,
   ): Promise<{ distinctHosts: number; eventsAttended: number }>;
+  /** Stores newly completed collections/achievements and returns them. */
+  recordProgress(visitorId: string): Promise<{
+    collections: EarnedCollection[];
+    achievements: EarnedAchievement[];
+  }>;
 }
 
 export type ClaimInput =
@@ -76,16 +82,24 @@ export type ClaimError =
   | "future_scan"
   | "too_old";
 
+export type NewlyEarned = {
+  collections: EarnedCollection[];
+  achievements: EarnedAchievement[];
+  level: Level | null;
+};
+
+const NOTHING_EARNED: NewlyEarned = {
+  collections: [],
+  achievements: [],
+  level: null,
+};
+
 export type ClaimSuccess = {
   ok: true;
   duplicate: boolean;
   stamp: StoredStamp;
   hostSlug: string;
-  newlyEarned: {
-    collections: string[];
-    achievements: string[];
-    level: Level | null;
-  };
+  newlyEarned: NewlyEarned;
 };
 
 export type ClaimResult = ClaimSuccess | { ok: false; error: ClaimError };
@@ -153,7 +167,7 @@ export async function claimStamp(
 
   // 5. One stamp per visitor × host × day: a repeat returns the existing stamp
   const existing = await repo.findStamp(visitorId, host.id, day);
-  if (existing) return success(existing, host.slug, true, null);
+  if (existing) return success(existing, host.slug, true, NOTHING_EARNED);
 
   if (verification === "offline") {
     const offlineToday = await repo.countOfflineStampsOnDay(visitorId, day);
@@ -176,33 +190,38 @@ export async function claimStamp(
   if (!inserted) {
     // Lost a race with a parallel claim of the same stamp: return that one.
     const raced = await repo.findStamp(visitorId, host.id, day);
-    if (raced) return success(raced, host.slug, true, null);
+    if (raced) return success(raced, host.slug, true, NOTHING_EARNED);
     return { ok: false, error: "invalid_code" };
   }
 
-  // 8. Progress (Phase 1: levels only; collections/achievements arrive in Phase 2)
-  const after = await repo.visitorStats(visitorId);
+  // 8. Progress. The stamp is already saved, so a problem here must never turn
+  // the claim into an error: anything missed is picked up by the next claim.
+  const [after, progress] = await Promise.all([
+    repo.visitorStats(visitorId),
+    repo.recordProgress(visitorId).catch((e) => {
+      console.error("recordProgress", e);
+      return { collections: [], achievements: [] };
+    }),
+  ]);
   const levelBefore = levelFor(before.distinctHosts, before.eventsAttended);
   const levelAfter = levelFor(after.distinctHosts, after.eventsAttended);
-  return success(
-    inserted,
-    host.slug,
-    false,
-    levelAfter !== levelBefore ? levelAfter : null,
-  );
+  return success(inserted, host.slug, false, {
+    ...progress,
+    level: levelAfter !== levelBefore ? levelAfter : null,
+  });
 }
 
 function success(
   stamp: StoredStamp,
   hostSlug: string,
   duplicate: boolean,
-  level: Level | null,
+  newlyEarned: NewlyEarned,
 ): ClaimSuccess {
   return {
     ok: true,
     duplicate,
     stamp,
     hostSlug,
-    newlyEarned: { collections: [], achievements: [], level },
+    newlyEarned,
   };
 }

@@ -51,7 +51,8 @@ export function RotatingCode({
   // Web Crypto only exists on https/localhost.
   const [insecure, setInsecure] = useState(false);
 
-  // 1. Secret: fetch once while online (RLS: this host's managers only), else use the device copy.
+  // 1. Secret: start from the copy on this phone so the code shows at once, with
+  // or without signal, then check it against the server (RLS: managers only).
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -59,6 +60,9 @@ export function RotatingCode({
         setInsecure(true);
         return;
       }
+      const cached = await loadHostSecret(hostId).catch(() => null);
+      if (cancelled) return;
+      if (cached?.secret) setSecret(cached.secret);
       try {
         const { data, error } = await createClient()
           .from("host_secrets")
@@ -71,10 +75,7 @@ export function RotatingCode({
         );
         if (!cancelled) setSecret(data.secret);
       } catch {
-        const cached = await loadHostSecret(hostId).catch(() => null);
-        if (cancelled) return;
-        if (cached?.secret) setSecret(cached.secret);
-        else setFailed(true);
+        if (!cancelled && !cached?.secret) setFailed(true);
       }
     })();
     return () => {
@@ -88,6 +89,7 @@ export function RotatingCode({
     const key = secret;
     let cancelled = false;
     const origin = window.location.origin;
+    lastStep.current = null; // a new secret needs a new code straight away
 
     async function tick() {
       const now = Date.now();

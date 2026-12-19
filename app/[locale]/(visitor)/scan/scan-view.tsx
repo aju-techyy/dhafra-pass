@@ -1,9 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { Scanner } from "@/components/qr/scanner";
 import { ClaimFlow } from "@/components/stamp/claim-flow";
+import { DeepLinkClaim } from "@/components/stamp/deep-link-claim";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +22,16 @@ export function ScanView() {
   const [claim, setClaim] = useState<Claim | null>(null);
   const [manual, setManual] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+
+  // Set by the service worker when a stamp link is opened without signal.
+  // The kept page was rendered without it, so read it only after hydration.
+  const hydrated = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
+  const param = useSearchParams().get("p");
+  const linked = hydrated ? param : null;
 
   const onScan = useCallback(
     (text: string) => {
@@ -62,6 +74,8 @@ export function ScanView() {
       />
     );
   }
+
+  if (linked) return <DeepLinkClaim payload={linked.slice(0, 300)} />;
 
   return (
     <div className="flex flex-col gap-5">

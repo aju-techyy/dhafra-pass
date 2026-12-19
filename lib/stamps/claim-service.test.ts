@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bytesToBase64url } from "@/lib/crypto/base64url";
 import { buildPayload, computeDigits, stepAt } from "@/lib/crypto/stamp-code";
 import { dubaiDay } from "@/lib/time/dubai";
@@ -81,6 +81,13 @@ class FakeRepo implements ClaimRepo {
     this.stamps.push(stamp);
     return stamp;
   }
+  progress: () => ReturnType<ClaimRepo["recordProgress"]> = async () => ({
+    collections: [],
+    achievements: [],
+  });
+  recordProgress() {
+    return this.progress();
+  }
   async visitorStats(visitorId: string) {
     const mine = this.stamps.filter((s) => s.visitorId === visitorId);
     return {
@@ -118,6 +125,45 @@ describe("claimStamp", () => {
       },
       newlyEarned: { level: "guest", collections: [], achievements: [] },
     });
+  });
+
+  it("returns newly earned achievements with the stamp", async () => {
+    const earned = {
+      slug: "first-stamp",
+      name: { en: "First stamp", ar: "الختم الأول" },
+      description: { en: "", ar: "" },
+      icon: "stamp",
+    };
+    repo.progress = async () => ({ collections: [], achievements: [earned] });
+    const result = await claimStamp(
+      repo,
+      VISITOR,
+      { kind: "payload", payload: await livePayload() },
+      NOW,
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      newlyEarned: { level: "guest", achievements: [earned] },
+    });
+  });
+
+  it("still gives the stamp when the progress engine fails", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    repo.progress = async () => {
+      throw new Error("no such table");
+    };
+    const result = await claimStamp(
+      repo,
+      VISITOR,
+      { kind: "payload", payload: await livePayload() },
+      NOW,
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      duplicate: false,
+      newlyEarned: { collections: [], achievements: [], level: "guest" },
+    });
+    expect(repo.stamps).toHaveLength(1);
   });
 
   it("returns the same stamp for a second claim the same day (idempotent)", async () => {

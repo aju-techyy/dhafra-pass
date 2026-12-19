@@ -2,6 +2,7 @@ import { QrCode } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SampleBadge } from "@/components/common/badges";
 import { AppHeader } from "@/components/layout/app-header";
+import { HostOfflineReady } from "@/components/offline/host-offline-ready";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getViewer } from "@/lib/auth/viewer";
@@ -93,6 +94,10 @@ export default async function HostHomePage({
               <QrCode className="size-12!" aria-hidden="true" />
               {t("showStamp")}
             </Link>
+
+            <HostOfflineReady
+              hosts={hosts.map(({ id, shortId }) => ({ id, shortId }))}
+            />
           </>
         )}
       </main>

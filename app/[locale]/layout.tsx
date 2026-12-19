@@ -3,6 +3,7 @@ import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PhoneSetup } from "@/components/offline/phone-setup";
 import { DirectionProvider } from "@/components/ui/direction";
 import { Toaster } from "@/components/ui/sonner";
 import { directionFor, routing } from "@/i18n/routing";
@@ -64,6 +65,7 @@ export default async function LocaleLayout({
           <DirectionProvider dir={dir}>
             {children}
             <Toaster position="top-center" dir={dir} />
+            <PhoneSetup />
           </DirectionProvider>
         </NextIntlClientProvider>
       </body>

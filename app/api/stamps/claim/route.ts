@@ -97,6 +97,7 @@ export async function POST(request: Request) {
     duplicate: result.duplicate,
     isFirst: !result.duplicate && totalStamps === 1,
     needsName: !profile?.display_name,
+    isAnonymous: user.is_anonymous === true,
     stamp,
     newlyEarned: result.newlyEarned,
   });

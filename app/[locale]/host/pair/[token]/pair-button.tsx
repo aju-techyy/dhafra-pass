@@ -3,6 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { clearClaims } from "@/lib/offline/claim-queue";
+import { forgetOfflinePages } from "@/lib/offline/page-cache";
 import { waitForSession } from "@/lib/supabase/wait-for-session";
 
 export function PairButton({ token }: { token: string }) {
@@ -28,6 +30,8 @@ export function PairButton({ token }: { token: string }) {
       setState("done");
       // Wait for the new session cookie before a full navigation (BUILD_SPEC §2.1).
       await waitForSession();
+      // This phone is a host device now: drop the visitor's kept pages and scans.
+      await Promise.allSettled([forgetOfflinePages(), clearClaims()]);
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload after sign-in/out so the proxy sees the new cookie (BUILD_SPEC §2.1)
       window.location.assign(
         `/${locale}/host?h=${encodeURIComponent(body.hostId)}`,

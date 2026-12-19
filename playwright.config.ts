@@ -28,5 +28,7 @@ export default defineConfig({
         url: `http://localhost:${PORT}/en`,
         reuseExistingServer: true,
         timeout: 300_000,
+        // Show the email form so its pages are covered. No email is sent.
+        env: { NEXT_PUBLIC_EMAIL_LINK_ENABLED: "true" },
       },
 });

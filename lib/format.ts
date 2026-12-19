@@ -28,3 +28,12 @@ export function initials(name: string): string {
     .join("")
     .toUpperCase();
 }
+
+/** Clock time in Al Dhafra, e.g. "14:05". */
+export function formatTime(ms: number, locale: string): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Dubai",
+  }).format(new Date(ms));
+}

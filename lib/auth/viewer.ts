@@ -8,6 +8,8 @@ export type Role = "visitor" | "host" | "admin";
 export type Viewer = {
   userId: string;
   isAnonymous: boolean;
+  /** Only for kept passports and admins. */
+  email: string | null;
   role: Role;
   displayName: string | null;
 };
@@ -37,6 +39,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   return {
     userId: user.id,
     isAnonymous: user.is_anonymous === true,
+    email: user.email || null,
     role,
     displayName: profile?.display_name ?? null,
   };
