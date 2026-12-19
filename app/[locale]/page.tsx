@@ -1,3 +1,4 @@
+import { CirclePlay } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BackgroundWord } from "@/components/common/background-word";
 import { AppHeader } from "@/components/layout/app-header";
@@ -28,7 +29,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-8 px-4 py-10">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-4 py-10">
         <BackgroundWord word="حياكم" />
         <h1 className="text-display font-bold">{t("title")}</h1>
         <Link
@@ -49,6 +50,17 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           })}
         >
           {t("discover")}
+        </Link>
+        <Link
+          href="/demo"
+          className={buttonVariants({
+            variant: "ghost",
+            size: "lg",
+            className: "min-h-14 w-full text-base sm:w-auto sm:px-8",
+          })}
+        >
+          <CirclePlay className="size-5!" aria-hidden="true" />
+          {t("demo")}
         </Link>
         <BackgroundWord word="الظفرة" />
       </main>

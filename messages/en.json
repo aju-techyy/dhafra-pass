@@ -31,7 +31,8 @@
     "becomeHost": "Become a host",
     "discover": "See who you can meet",
     "board": "Live board",
-    "try": "Meet a sample host"
+    "try": "Meet a sample host",
+    "demo": "See how it works"
   },
   "start": {
     "title": "What should we call you?",
@@ -826,5 +827,28 @@
     "feedEmpty": "The first meeting will show up here.",
     "justMet": "Someone just met {name} in {town}",
     "met": "Someone met {name} in {town}"
+  },
+  "demo": {
+    "label": "Simulation",
+    "madeUp": "made-up people",
+    "title": "Sara meets Umm Rashid",
+    "phoneOf": "{name}'s phone",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next",
+    "replay": "Play again",
+    "endTitle": "Your turn!",
+    "scenes": {
+      "start": "Sara starts her passport in Liwa.",
+      "show": "Umm Rashid weaves Sadu. She shows her stamp.",
+      "scan": "Sara scans it.",
+      "stamp": "They've met, and it's Sara's first stamp!",
+      "story": "Sara reads Umm Rashid's story.",
+      "follow": "Sara follows Umm Rashid.",
+      "book": "Sara asks for an hour at the loom, for two.",
+      "reply": "Umm Rashid says yes.",
+      "back": "A week later, Sara is back with her sister.",
+      "reward": "Two stamps, and a gift from Umm Rashid."
+    }
   }
 }
