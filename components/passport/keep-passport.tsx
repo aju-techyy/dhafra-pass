@@ -69,6 +69,7 @@ export function KeepPassport({ mode }: { mode: "link" | "open" }) {
             ),
           })}
         </p>
+        <p className="font-medium">{t("checkSpam")}</p>
         <Button
           type="button"
           variant="ghost"

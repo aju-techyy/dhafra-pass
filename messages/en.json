@@ -313,7 +313,8 @@
       "cancelled": "Nothing changed. Try again whenever you like.",
       "browser": "Open the link in the same browser where you asked for it.",
       "link": "That link has expired or was already used. Ask for a new one."
-    }
+    },
+    "checkSpam": "Not there? Look in your spam folder."
   },
   "privacy": {
     "title": "Privacy",
