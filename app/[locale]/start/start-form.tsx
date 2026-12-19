@@ -2,8 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { CategoryPicker } from "@/components/host/category-picker";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveInterests, setDisplayName } from "@/lib/actions/profile";
@@ -20,14 +20,15 @@ export function StartForm({
 }) {
   const t = useTranslations("start");
   const locale = useLocale();
-  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const interests = new FormData(e.currentTarget).getAll("categoryIds");
-    const trimmed = name.trim();
+    // Read from the fields, so text typed while the page was loading counts too.
+    const form = new FormData(e.currentTarget);
+    const interests = form.getAll("categoryIds");
+    const trimmed = String(form.get("name") ?? "").trim();
     if (!trimmed || trimmed.length > 40) {
       setError(t("errorName"));
       return;
@@ -71,8 +72,6 @@ export function StartForm({
           autoComplete="nickname"
           maxLength={40}
           placeholder={t("namePlaceholder")}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby="display-name-hint"
           className="h-12 text-base"
@@ -94,14 +93,9 @@ export function StartForm({
           {error}
         </p>
       )}
-      <Button
-        type="submit"
-        size="lg"
-        className="min-h-14 text-base"
-        disabled={busy}
-      >
+      <SubmitButton size="lg" className="min-h-14 text-base" disabled={busy}>
         {busy ? t("submitting") : t("submit")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

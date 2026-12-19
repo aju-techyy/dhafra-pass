@@ -7,7 +7,6 @@ import {
   Layers,
   Lock,
   MapPinned,
-  ShoppingBag,
   Sprout,
   Stamp as StampIcon,
   Trophy,
@@ -15,17 +14,18 @@ import {
 } from "lucide-react";
 import { MotifIcon } from "@/components/stamp/motifs";
 import type { CategoryIcon } from "@/lib/data/types";
+import type { AchievementIcon } from "@/lib/progress/icons";
 import { cn } from "@/lib/utils";
 
-const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
+const ICONS: Record<AchievementIcon, LucideIcon> = {
   stamp: StampIcon,
   hand: Hand,
   headphones: Headphones,
-  bag: ShoppingBag,
   map: MapPinned,
   calendar: CalendarHeart,
   sprout: Sprout,
   compass: Compass,
+  trophy: Trophy,
 };
 
 /** Scalloped medal edge in a 100×100 box. */
@@ -97,7 +97,7 @@ export function AchievementBadge({
   earned: boolean;
   size?: number;
 }) {
-  const Icon = ACHIEVEMENT_ICONS[icon] ?? Trophy;
+  const Icon = ICONS[icon as AchievementIcon] ?? Trophy;
   return (
     <span className="relative inline-flex shrink-0">
       <Medal color="var(--ink)" earned={earned} size={size}>

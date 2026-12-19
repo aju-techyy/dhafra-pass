@@ -2,14 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useState } from "react";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { Scanner } from "@/components/qr/scanner";
 import { ClaimFlow } from "@/components/stamp/claim-flow";
 import { DeepLinkClaim } from "@/components/stamp/deep-link-claim";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { extractPayload, parseManualCode } from "@/lib/crypto/stamp-code";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Claim = {
   source: { payload: string } | { code: string };
@@ -20,16 +21,11 @@ type Claim = {
 export function ScanView() {
   const t = useTranslations("scan");
   const [claim, setClaim] = useState<Claim | null>(null);
-  const [manual, setManual] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
   // Set by the service worker when a stamp link is opened without signal.
   // The kept page was rendered without it, so read it only after hydration.
-  const hydrated = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const param = useSearchParams().get("p");
   const linked = hydrated ? param : null;
 
@@ -47,8 +43,10 @@ export function ScanView() {
     [t],
   );
 
-  function onManualSubmit(e: React.FormEvent) {
+  function onManualSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Read from the field, so text typed while the page was loading counts too.
+    const manual = String(new FormData(e.currentTarget).get("code") ?? "");
     if (!parseManualCode(manual)) {
       setMessage(t("manualInvalid"));
       return;
@@ -67,10 +65,7 @@ export function ScanView() {
         key={claim.key}
         source={claim.source}
         scannedAt={claim.scannedAt}
-        onReset={() => {
-          setClaim(null);
-          setManual("");
-        }}
+        onReset={() => setClaim(null)}
       />
     );
   }
@@ -101,6 +96,7 @@ export function ScanView() {
         <div className="flex gap-2">
           <Input
             id="manual-code"
+            name="code"
             dir="ltr"
             inputMode="text"
             autoCapitalize="none"
@@ -108,13 +104,11 @@ export function ScanView() {
             spellCheck={false}
             maxLength={30}
             placeholder={t("manualPlaceholder")}
-            value={manual}
-            onChange={(e) => setManual(e.target.value)}
             className="h-12 flex-1 font-mono text-base tracking-wider"
           />
-          <Button type="submit" size="lg" className="min-h-12 px-5">
+          <SubmitButton size="lg" className="min-h-12 px-5">
             {t("manualSubmit")}
-          </Button>
+          </SubmitButton>
         </div>
       </form>
     </div>

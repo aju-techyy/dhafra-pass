@@ -1,10 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { TextField } from "@/components/forms/field";
 import { CategoryPicker } from "@/components/host/category-picker";
 import { useSave } from "@/components/host/use-save";
-import { Button } from "@/components/ui/button";
 import { saveProfile } from "@/lib/actions/host-manage";
 import type { FormOptions } from "@/lib/data/form-options";
 import type { EditableProfile } from "@/lib/data/host-device";
@@ -67,14 +67,9 @@ export function ProfileForm({
           {error}
         </p>
       )}
-      <Button
-        type="submit"
-        size="lg"
-        className="min-h-14 text-base"
-        disabled={saving}
-      >
+      <SubmitButton size="lg" className="min-h-14 text-base" disabled={saving}>
         {saving ? tc("saving") : tc("save")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

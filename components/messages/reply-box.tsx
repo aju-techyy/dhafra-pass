@@ -3,8 +3,8 @@
 import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { areaClass } from "@/components/forms/field";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
 import { replyToEnquiry } from "@/lib/actions/host-messages";
@@ -80,15 +80,10 @@ export function ReplyBox({
           {t(`errors.${error}`)}
         </p>
       )}
-      <Button
-        type="submit"
-        size="lg"
-        className="min-h-12 text-base"
-        disabled={sending}
-      >
+      <SubmitButton size="lg" className="min-h-12 text-base" disabled={sending}>
         <Send className="rtl:-scale-x-100" aria-hidden="true" />
         {sending ? t("sending") : t("send")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

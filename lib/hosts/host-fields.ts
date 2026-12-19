@@ -63,7 +63,8 @@ export function fieldErrors(
   return errors;
 }
 
-function slugBase(nameEn: string): string {
+/** "Umm Saeed" → "umm-saeed". Names without Latin letters get the fallback. */
+export function slugBase(nameEn: string, fallback = "host"): string {
   const base = nameEn
     .toLowerCase()
     .normalize("NFKD")
@@ -71,21 +72,25 @@ function slugBase(nameEn: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 60)
     .replace(/-+$/, "");
-  return base || "host";
+  return base || fallback;
 }
 
-/** A free web address for this host, e.g. "umm-saeed" or "umm-saeed-3f9a". */
+export const withSuffix = (slug: string) =>
+  `${slug}-${randomBytes(2).toString("hex")}`;
+
+/** A free web address, e.g. "umm-saeed" or "umm-saeed-3f9a". */
 export async function freeSlug(
   admin: SupabaseClient,
   nameEn: string,
+  table: "hosts" | "events" | "collections" | "achievements" = "hosts",
 ): Promise<string> {
-  const slug = slugBase(nameEn);
+  const slug = slugBase(nameEn, table.replace(/s$/, ""));
   const { data: taken } = await admin
-    .from("hosts")
+    .from(table)
     .select("id")
     .eq("slug", slug)
     .maybeSingle();
-  return taken ? `${slug}-${randomBytes(2).toString("hex")}` : slug;
+  return taken ? withSuffix(slug) : slug;
 }
 
 /** Replaces the set of categories. Returns false if it couldn't be saved. */

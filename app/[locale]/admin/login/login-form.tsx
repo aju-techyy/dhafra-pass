@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { safeReturnTo } from "@/lib/auth/return-to";
@@ -83,9 +83,9 @@ function LoginFormInner() {
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="min-h-12" disabled={busy}>
+      <SubmitButton size="lg" className="min-h-12" disabled={busy}>
         {busy ? t("signingIn") : t("signIn")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

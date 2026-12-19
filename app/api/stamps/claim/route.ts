@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { mapStampView, STAMP_VIEW_SELECT } from "@/lib/data/mappers";
+import { tellImpactBoards } from "@/lib/impact/notify";
 import { claimStamp, type ClaimError } from "@/lib/stamps/claim-service";
 import { supabaseClaimRepo } from "@/lib/stamps/supabase-claim-repo";
 import { getFeaturedStory } from "@/lib/stories/featured";
@@ -73,6 +74,7 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return NextResponse.json(result, { status: STATUS[result.error] });
   }
+  if (!result.duplicate) tellImpactBoards();
 
   const readStamp = () =>
     admin

@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { isAdmin } from "@/lib/auth/require-admin";
 import { SampleBadge } from "@/components/common/badges";
@@ -34,16 +34,29 @@ export default async function AdminHostsPage({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-title font-bold">{t("hostsTitle")}</h1>
-        <Link
-          href="/admin/hosts/new"
-          className={buttonVariants({
-            size: "lg",
-            className: "min-h-touch px-4",
-          })}
-        >
-          <Plus aria-hidden="true" />
-          {t("addHost")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/hosts/import"
+            className={buttonVariants({
+              variant: "outline",
+              size: "lg",
+              className: "min-h-touch px-4",
+            })}
+          >
+            <FileUp aria-hidden="true" />
+            {t("importHosts")}
+          </Link>
+          <Link
+            href="/admin/hosts/new"
+            className={buttonVariants({
+              size: "lg",
+              className: "min-h-touch px-4",
+            })}
+          >
+            <Plus aria-hidden="true" />
+            {t("addHost")}
+          </Link>
+        </div>
       </div>
 
       <nav aria-label={t("hostsTitle")} className="flex flex-wrap gap-2">

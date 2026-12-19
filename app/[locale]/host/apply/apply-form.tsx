@@ -3,13 +3,14 @@
 import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useEffect, useRef } from "react";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { TextField } from "@/components/forms/field";
 import {
   HostFields,
   StoryFields,
   useHostFieldErrors,
 } from "@/components/host/host-fields";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { applyToHost, type ApplyState } from "@/lib/actions/apply";
 import { attempt } from "@/lib/attempt";
@@ -97,14 +98,9 @@ export function ApplyForm({ options }: { options: FormOptions }) {
           {error("form") ?? t("checkFields")}
         </p>
       )}
-      <Button
-        type="submit"
-        size="lg"
-        className="min-h-14 text-base"
-        disabled={pending}
-      >
+      <SubmitButton size="lg" className="min-h-14 text-base" disabled={pending}>
         {pending ? t("sending") : t("submit")}
-      </Button>
+      </SubmitButton>
       <Link
         href="/privacy"
         className="inline-flex min-h-touch items-center self-start text-sm text-muted-foreground underline underline-offset-4"

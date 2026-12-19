@@ -61,6 +61,8 @@ export function HostRowActions({
       <PairDialog hostId={hostId} name={name} phone={phone} />
       <Link
         href={`/admin/hosts/${hostId}`}
+        // One per host: preloading them all would load the whole list.
+        prefetch={false}
         className={buttonVariants({
           variant: "ghost",
           size: "lg",

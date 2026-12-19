@@ -52,6 +52,12 @@ test.afterAll(async () => {
     .select("id")
     .eq("display_name", VISITOR_NAME);
   for (const v of visitors ?? []) createdUsers.push(v.id);
+  const { data: left } = await admin
+    .from("hosts")
+    .select("id")
+    .eq("name_en", HOST_NAME)
+    .maybeSingle();
+  createdHostId ??= left?.id ?? null; // also when the test stopped halfway
   if (createdHostId) {
     const { data: managers } = await admin
       .from("host_managers")

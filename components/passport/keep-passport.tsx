@@ -3,6 +3,7 @@
 import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -114,15 +115,14 @@ export function KeepPassport({ mode }: { mode: "link" | "open" }) {
             aria-invalid={problem === "invalid" ? true : undefined}
             className="h-12 text-base"
           />
-          <Button
-            type="submit"
+          <SubmitButton
             size="lg"
             className="min-h-14 text-base"
             disabled={busy}
           >
             <Mail aria-hidden="true" />
             {busy ? t("sending") : t("sendLink")}
-          </Button>
+          </SubmitButton>
         </form>
       )}
       {problem && (

@@ -3,6 +3,7 @@
 import { Eye, EyeOff, Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { Button } from "@/components/ui/button";
 import { setVisible } from "@/lib/actions/host-manage";
 import { cn } from "@/lib/utils";
@@ -151,14 +152,13 @@ export function ItemForm({
         </p>
       )}
       <div className="flex gap-2">
-        <Button
-          type="submit"
+        <SubmitButton
           size="lg"
           className="min-h-12 flex-1"
           disabled={saving || disabled}
         >
           {saving ? tc("saving") : tc("save")}
-        </Button>
+        </SubmitButton>
         <Button
           type="button"
           variant="ghost"

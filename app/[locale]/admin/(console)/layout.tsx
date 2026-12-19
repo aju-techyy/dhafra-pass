@@ -35,37 +35,35 @@ export default async function AdminConsoleLayout({
     );
   }
 
+  const links = [
+    ["/admin", t("navOverview")],
+    ["/admin/hosts", t("navHosts")],
+    ["/admin/stories", t("storiesTitle")],
+    ["/admin/events", t("navEvents")],
+    ["/admin/collections", t("navCollections")],
+    ["/admin/achievements", t("navAchievements")],
+    ["/admin/impact", t("navImpact")],
+  ] as const;
+
   return (
     <>
       <AppHeader>
         <SignOutButton />
       </AppHeader>
       <nav aria-label={t("overviewTitle")} className="border-b">
-        <ul className="mx-auto flex w-full max-w-5xl gap-1 px-4">
-          <li>
-            <Link
-              href="/admin"
-              className="inline-flex min-h-touch items-center px-3 text-sm font-medium"
-            >
-              {t("navOverview")}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/admin/hosts"
-              className="inline-flex min-h-touch items-center px-3 text-sm font-medium"
-            >
-              {t("navHosts")}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/admin/stories"
-              className="inline-flex min-h-touch items-center px-3 text-sm font-medium"
-            >
-              {t("storiesTitle")}
-            </Link>
-          </li>
+        {/* Scrolls sideways on a phone. */}
+        <ul className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4">
+          {links.map(([href, label]) => (
+            <li key={href}>
+              <Link
+                href={href}
+                prefetch={false}
+                className="inline-flex min-h-touch items-center px-3 text-sm font-medium whitespace-nowrap"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
         </ul>
       </nav>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6">

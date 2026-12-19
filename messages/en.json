@@ -28,7 +28,9 @@
     "start": "Start my passport",
     "organiser": "Organiser sign-in",
     "becomeHost": "Become a host",
-    "discover": "See who you can meet"
+    "discover": "See who you can meet",
+    "board": "Live board",
+    "try": "Meet a sample host"
   },
   "start": {
     "title": "What should we call you?",
@@ -323,6 +325,114 @@
       "publish": "Publish straight away",
       "published": "Story published",
       "saved": "Saved. It waits for review."
+    },
+    "navEvents": "Events",
+    "navCollections": "Collections",
+    "navAchievements": "Achievements",
+    "navImpact": "Impact",
+    "importHosts": "Import a list",
+    "import": {
+      "title": "Import hosts",
+      "columns": "Columns",
+      "columnsHint": "Phone is optional. Put ; between two categories.",
+      "towns": "Towns",
+      "categories": "Categories",
+      "choose": "Choose a CSV file",
+      "chooseOther": "Choose another file",
+      "template": "Download an empty list",
+      "checking": "Checking the list…",
+      "ready": "{count, plural, =0 {No rows are ready} =1 {# row is ready} other {# rows are ready}}",
+      "problems": "{count, plural, =1 {# row to fix} other {# rows to fix}}",
+      "add": "{count, plural, =1 {Add # host} other {Add # hosts}}",
+      "adding": "Adding…",
+      "added": "{count, plural, =1 {# host added and approved!} other {# hosts added and approved!}}",
+      "skipped": "{count, plural, =1 {# row was left out} other {# rows were left out}}",
+      "allHosts": "See all hosts",
+      "rowReady": "Ready",
+      "table": {
+        "line": "Row",
+        "nameEn": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "town": "Town",
+        "categories": "Categories",
+        "phone": "Phone",
+        "result": "Result"
+      },
+      "rowErrors": {
+        "nameEn": "English name is missing",
+        "nameAr": "Arabic name is missing",
+        "tooLong": "A name or text is too long",
+        "town": "Town not found",
+        "categories": "Category not found",
+        "phone": "Check the phone number",
+        "repeated": "Already in this file",
+        "exists": "Already a host"
+      },
+      "errors": {
+        "empty": "This file is empty.",
+        "columns": "Missing columns: {columns}",
+        "noRows": "There are no new hosts in this file.",
+        "tooMany": "Up to {max} hosts at a time. Split the list into smaller files.",
+        "encoding": "The Arabic names can't be read. In Excel, save it as \"CSV UTF-8\" and choose it again.",
+        "failed": "That didn't work, and nothing was added. Try again.",
+        "network": "No connection. Check your signal and try again."
+      }
+    },
+    "events": {
+      "add": "Add an event",
+      "firstDay": "First day",
+      "lastDay": "Last day",
+      "everywhere": "All towns",
+      "color": "Colour",
+      "colors": {
+        "event-liwa": "Liwa",
+        "event-dhafra": "Al Dhafra Festival",
+        "event-default": "Other"
+      }
+    },
+    "rules": {
+      "addCollection": "Add a collection",
+      "addAchievement": "Add an achievement",
+      "hidden": "Hidden",
+      "descriptionEn": "What to do (English, optional)",
+      "descriptionAr": "What to do (Arabic, optional)",
+      "active": "Visitors can see it",
+      "kindLabel": "Type of collection",
+      "kind": {
+        "category_set": "People from one category",
+        "towns": "Someone in every town",
+        "event": "Stamps at an event",
+        "curated": "People you choose"
+      },
+      "typeLabel": "What earns it?",
+      "type": {
+        "distinct_hosts": "Meeting different people",
+        "young_hosts": "Meeting young hosts",
+        "distinct_towns": "Stamps in different towns",
+        "all_towns": "A stamp in every town",
+        "category_count": "People from different categories",
+        "events_attended": "Coming to different events",
+        "event_stamps": "Stamps at an event",
+        "stories_heard": "Hearing stories",
+        "curated": "Meeting chosen people"
+      },
+      "category": "Category",
+      "anyCategory": "Any category",
+      "chooseCategory": "Choose a category",
+      "whichEvents": "Which events?",
+      "whichHosts": "Who is in it?",
+      "min": "How many?",
+      "icon": "Picture",
+      "icons": {
+        "stamp": "Stamp",
+        "hand": "Hand",
+        "map": "Map",
+        "compass": "Compass",
+        "sprout": "Sprout",
+        "calendar": "Calendar",
+        "headphones": "Headphones",
+        "trophy": "Trophy"
+      }
     }
   },
   "errors": {
@@ -406,7 +516,7 @@
     "updated": "Last updated {date}",
     "store": {
       "title": "What we store",
-      "body": "The name you choose, the stamps you collect (which host, and when), the collections and achievements they unlock, the rewards a host gives you (which, and when), the hosts you follow, the stories you listen to or read, the categories you pick, and the questions and booking requests you send to hosts. If you keep your passport, also your email address. For hosts: their name, photo, town, categories, bio, offerings, rewards and stories, including voice recordings. If you apply to be a host, also your WhatsApp number."
+      "body": "The name you choose, the stamps you collect (which host, and when), the collections and achievements they unlock, the rewards a host gives you (which, and when), the hosts you follow, the stories you listen to or read, the categories you pick, and the questions and booking requests you send to hosts. If you keep your passport, also your email address. For hosts: their name, photo, town, categories, bio, offerings, rewards and stories, including voice recordings. If a host applies, or an organiser adds them with a number, also their WhatsApp number."
     },
     "google": {
       "title": "If you continue with Google",
@@ -414,11 +524,11 @@
     },
     "use": {
       "title": "What we use it for",
-      "body": "To show your passport, unlock stories, count your rewards and the stories you hear, pass your messages to hosts, open your passport on another phone and stop misuse. We use a host's WhatsApp number only to send their pairing link. We don't show ads, and we don't sell your data or share it with advertisers."
+      "body": "To show your passport, unlock stories, count your rewards and the stories you hear, pass your messages to hosts, open your passport on another phone, count totals for the public board and stop misuse. We use a host's WhatsApp number only to send their pairing link. We don't show ads, and we don't sell your data or share it with advertisers."
     },
     "see": {
       "title": "Who can see it",
-      "body": "Hosts whose stamp you collect can see your name and when you met, and the rewards they gave you. Organisers who run the pass can see it too. Other visitors can't see your passport. Only you see which stories you listened to or read. Messages are shown only to you and the phones of the host you wrote to; organisers don't see them in the app. Only organisers can see a host's WhatsApp number and stories that aren't published yet."
+      "body": "Hosts whose stamp you collect can see your name and when you met, and the rewards they gave you. Organisers who run the pass can see it too. Other visitors can't see your passport. Only you see which stories you listened to or read. The public board shows totals, and which host was met, in which town and when. It never shows who met them. Messages are shown only to you and the phones of the host you wrote to; organisers don't see them in the app. Only organisers can see a host's WhatsApp number and stories that aren't published yet."
     },
     "where": {
       "title": "Where it's kept",
@@ -557,7 +667,11 @@
       "failed": "Couldn't save. Try again.",
       "host": "Choose whose story it is.",
       "english": "This story only has English text, so it can't be empty.",
-      "translate": "The machine draft didn't work. Write the English yourself."
+      "translate": "The machine draft didn't work. Write the English yourself.",
+      "dates": "Check the days: the last one can't be before the first.",
+      "events": "Choose at least one event.",
+      "hosts": "Choose at least one person.",
+      "min": "Choose a number from 1 that visitors can reach."
     }
   },
   "apply": {
@@ -652,5 +766,57 @@
       "network": "No connection. Check your signal and try again.",
       "failed": "That didn't work. Try again."
     }
+  },
+  "try": {
+    "metaTitle": "Collect a stamp",
+    "title": "Meet {name}",
+    "codeTitle": "{name} is ready for you",
+    "collectHere": "Collect the stamp on this phone",
+    "openOnPhone": "Scan this with your phone and start your passport",
+    "ready": "I'm ready",
+    "readyHint": "Next: {name}'s stamp",
+    "noPhoneOpen": "No phone? Open your passport in a new tab",
+    "scanThis": "On your phone, tap Collect a stamp and scan this",
+    "noPhoneType": "No phone? Open your passport in a new tab and type this code",
+    "copy": "Copy the code",
+    "copied": "Code copied",
+    "copyFailed": "Couldn't copy. Type the code instead.",
+    "openTab": "Open my passport",
+    "seeBoard": "See the live board",
+    "awayTitle": "This host is away right now",
+    "awayDiscover": "See who else you can meet"
+  },
+  "impact": {
+    "title": "Al Dhafra, face to face",
+    "live": "Live",
+    "connecting": "Connecting…",
+    "loading": "Getting the latest numbers…",
+    "sampleBanner": "Sample data: stamps from sample hosts, not real people",
+    "view": {
+      "real": "Real hosts",
+      "sample": "Sample hosts"
+    },
+    "export": "Download CSV",
+    "syncedLater": "{count} synced later",
+    "totals": {
+      "stamps": "Stamps collected",
+      "people": "People met",
+      "visitors": "Visitors",
+      "returning": "Visitors who came back",
+      "young": "Young hosts met",
+      "stories": "Stories heard"
+    },
+    "byTown": "People met by town",
+    "byCategory": "People met by category",
+    "byEvent": "Stamps at each event",
+    "name": "Name",
+    "column": {
+      "people": "People met",
+      "stamps": "Stamps"
+    },
+    "feed": "Latest meetings",
+    "feedEmpty": "The first meeting will show up here.",
+    "justMet": "Someone just met {name} in {town}",
+    "met": "Someone met {name} in {town}"
   }
 }

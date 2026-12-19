@@ -16,6 +16,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     getTranslations("privacy"),
   ]);
 
+  const links = [
+    ["/try", t("try")],
+    ["/impact", t("board")],
+    ["/host/apply", t("becomeHost")],
+    ["/admin/login", t("organiser")],
+    ["/privacy", tp("title")],
+  ] as const;
+
   return (
     <>
       <AppHeader />
@@ -42,24 +50,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Link>
       </main>
       <footer className="mx-auto flex w-full max-w-3xl flex-wrap gap-x-6 px-4 pb-6">
-        <Link
-          href="/host/apply"
-          className="inline-flex min-h-touch items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
-        >
-          {t("becomeHost")}
-        </Link>
-        <Link
-          href="/admin/login"
-          className="inline-flex min-h-touch items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
-        >
-          {t("organiser")}
-        </Link>
-        <Link
-          href="/privacy"
-          className="inline-flex min-h-touch items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
-        >
-          {tp("title")}
-        </Link>
+        {links.map(([href, label]) => (
+          <Link
+            key={href}
+            href={href}
+            className="inline-flex min-h-touch items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+          >
+            {label}
+          </Link>
+        ))}
       </footer>
     </>
   );

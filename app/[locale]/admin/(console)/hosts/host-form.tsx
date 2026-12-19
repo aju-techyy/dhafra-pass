@@ -3,12 +3,12 @@
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useEffect } from "react";
 import { toast } from "sonner";
+import { SubmitButton } from "@/components/forms/submit-button";
 import {
   HostFields,
   StoryFields,
   useHostFieldErrors,
 } from "@/components/host/host-fields";
-import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { saveHost, type HostFormState } from "@/lib/actions/admin-hosts";
 import type { HostFormData } from "@/lib/data/admin";
@@ -65,14 +65,13 @@ export function HostForm({
           {error("form")}
         </p>
       )}
-      <Button
-        type="submit"
+      <SubmitButton
         size="lg"
         className="min-h-12 self-start px-6"
         disabled={pending}
       >
         {initial ? t("submitUpdate") : t("submitCreate")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

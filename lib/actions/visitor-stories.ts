@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireVisitor } from "@/lib/auth/require-visitor";
 import { one } from "@/lib/data/mappers";
 import { recordProgress, type EarnedNow } from "@/lib/data/progress";
+import { tellImpactBoards } from "@/lib/impact/notify";
 import { takeAttempt } from "@/lib/limits";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -54,6 +55,7 @@ export async function recordListen(input: unknown): Promise<ListenResult> {
       .select("story_id");
     if (listenError) throw new Error(listenError.message);
     if (added.length === 0) return { ok: true, earned: NOTHING };
+    tellImpactBoards();
 
     // The listen is saved. If this fails, the next stamp or story picks it up.
     const earned = await recordProgress(admin, viewer.userId).catch((e) => {

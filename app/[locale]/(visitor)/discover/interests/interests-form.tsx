@@ -2,8 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { CategoryPicker } from "@/components/host/category-picker";
-import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { saveInterests } from "@/lib/actions/profile";
 import type { FormOptions } from "@/lib/data/form-options";
@@ -46,14 +46,9 @@ export function InterestsForm({
           {t("interestsError")}
         </p>
       )}
-      <Button
-        type="submit"
-        size="lg"
-        className="min-h-14 text-base"
-        disabled={saving}
-      >
+      <SubmitButton size="lg" className="min-h-14 text-base" disabled={saving}>
         {saving ? tc("saving") : tc("save")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

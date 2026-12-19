@@ -40,8 +40,11 @@ const data = await import("@/lib/data/admin");
 const modules = [
   data,
   await import("@/lib/data/admin-stories"),
+  await import("@/lib/data/admin-rules"),
   await import("@/lib/actions/admin-hosts"),
   await import("@/lib/actions/admin-stories"),
+  await import("@/lib/actions/admin-import"),
+  await import("@/lib/actions/admin-rules"),
 ];
 type AnyFunction = (...args: unknown[]) => Promise<unknown>;
 const functions = modules
@@ -83,8 +86,8 @@ describe.each(OUTSIDERS)("admin access as %s", (_who, viewer) => {
 });
 
 it("finds the pages and functions, and lets an admin through", async () => {
-  expect(pages.length).toBeGreaterThanOrEqual(6);
-  expect(functions.length).toBeGreaterThanOrEqual(15);
+  expect(pages.length).toBeGreaterThanOrEqual(11);
+  expect(functions.length).toBeGreaterThanOrEqual(23);
   state.viewer = { userId: ID, role: "admin" };
   await expect(data.listHosts()).rejects.toThrow("secret key used");
 });

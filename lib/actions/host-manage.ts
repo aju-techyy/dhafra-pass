@@ -26,7 +26,11 @@ export type ManageError =
   | "story"
   | "photo"
   | "audio"
-  // Organisers only: admin-stories.ts shares the form and its messages.
+  // Organisers only: admin-stories.ts and admin-rules.ts share the messages.
+  | "dates"
+  | "events"
+  | "hosts"
+  | "min"
   | "host"
   | "english"
   | "translate"

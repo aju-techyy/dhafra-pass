@@ -19,7 +19,11 @@ Built by team **2Stacked** for the Tatweer Hackathon, Edition 2 (Track 2: Commun
 
 7. **Stories:** hosts tell their stories in their own voice or in writing. An organiser can also add one for them. Every story a host sends in is reviewed at `/admin/stories` before anyone sees it, and English subtitles are shown only after a person has approved them. A stamp unlocks the story; playing it or opening its text counts towards "Heard 5 stories".
 
-**Becoming a host:** an organiser adds the host, or the host (or a family member) applies at `/host/apply` and waits for approval. The organiser then pairs the host's phone with a QR shown in person (one-time, 15 minutes) or a link sent by WhatsApp (one-time, 24 hours). Hosts manage their own photo, offerings, rewards and voice stories; every new story waits until an organiser publishes it.
+**Try it without a host nearby:** `/en/try` shows the live code of one **sample** host. Open the app on a phone, or in a second tab if there is no phone, and collect a real stamp.
+
+**The live board:** `/en/impact` shows stamps, people met by town and category, visitors who came back, young hosts, stories heard and stamps per event, and updates by itself when a stamp is collected. It never shows who the visitor was. Stamps from sample hosts are never added to real ones: they have their own view under a "Sample data" banner.
+
+**Becoming a host:** an organiser adds the host (one at a time, or a whole CSV list at `/admin/hosts/import`), or the host (or a family member) applies at `/host/apply` and waits for approval. The organiser then pairs the host's phone with a QR shown in person (one-time, 15 minutes) or a link sent by WhatsApp (one-time, 24 hours). Hosts manage their own photo, offerings, rewards and voice stories; every new story waits until an organiser publishes it.
 
 **Without signal:** the host's stamp screen opens and keeps rotating offline. A visitor's scan is saved on their phone, shown as "Waiting to sync", and added when the phone is back online (within 24 hours, at most 5 a day, marked "Synced later").
 
@@ -60,6 +64,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 8. `supabase/migrations/0007_sample_hosts.sql` (11 more **sample** hosts, and **sample** offerings and rewards; the result lists every category and town with "ok")
 9. `supabase/migrations/0008_network.sql` (interests, follows, questions and bookings; the result is one row, all true). Run it **before** deploying the code that uses it
 10. `supabase/migrations/0009_story_archive.sql` (stories heard, and the "translated" mark; the result is one row, all true). Run it **before** deploying the code that uses it
+11. `supabase/migrations/0010_impact.sql` (the totals for the live board; the result is one row, all true). Run it **before** deploying the code that uses it
 
 All files are safe to re-run. Then create an organiser account in Authentication → Users → Add user (auto-confirm) and make it an admin:
 
@@ -89,13 +94,13 @@ With `TRANSLATE_API_KEY` set (a Google Cloud key with the Cloud Translation API 
 
 ## Scripts
 
-| Command                                                 | What it does                                                                                                                                                                                                                                                                           |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                           | Development server                                                                                                                                                                                                                                                                     |
-| `npm run build` / `npm start`                           | Production build / serve                                                                                                                                                                                                                                                               |
-| `npm run lint` · `npm run typecheck` · `npm run format` | Code quality                                                                                                                                                                                                                                                                           |
-| `npm test`                                              | Unit tests (stamp and visitor codes, claim rules, progress engine, rewards, amounts, message and booking rules, stories heard, translation privacy, and visitor, host and admin access)                                                                                                |
-| `npm run test:e2e`                                      | Browser tests (core loop, collections, offline, second phone, host tools, applications, discover, follows, messages, bookings, story review) against the Supabase project in `.env.local` (creates and deletes its own test users/host). First time: `npx playwright install chromium` |
+| Command                                                 | What it does                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                           | Development server                                                                                                                                                                                                                                                                                                                      |
+| `npm run build` / `npm start`                           | Production build / serve                                                                                                                                                                                                                                                                                                                |
+| `npm run lint` · `npm run typecheck` · `npm run format` | Code quality                                                                                                                                                                                                                                                                                                                            |
+| `npm test`                                              | Unit tests (stamp and visitor codes, claim rules, progress engine, rewards, amounts, message and booking rules, stories heard, translation privacy, host lists from CSV, collection and achievement rules, the try-it code, impact totals, and visitor, host and admin access)                                                          |
+| `npm run test:e2e`                                      | Browser tests (core loop, collections, offline, second phone, host tools, applications, discover, follows, messages, bookings, story review, try-it, live board, CSV import, organiser forms) against the Supabase project in `.env.local` (creates and deletes its own test users/host). First time: `npx playwright install chromium` |
 
 ## Security model (short)
 
@@ -107,6 +112,8 @@ With `TRANSLATE_API_KEY` set (a Google Cloud key with the Cloud Translation API 
 - A conversation can be read only by its visitor and that host's paired phones (row-level security). There is no rule for organisers and no organiser screen for it. Messages are length-limited and rate-limited, and the same message sent twice is kept once.
 - An applicant's WhatsApp number is in its own table that browsers can't read.
 - Stories heard are recorded only by server code, after checking the visitor has that host's stamp; each visitor can read only their own.
+- `/try` can only show the code of one fixed host, and only while that host is marked as a sample: the server takes no input and checks the mark twice. Every real host's code stays on their own phone.
+- The board reads one database function that returns totals only; the browser key still can't read stamps. The live message is empty, so a fake one can't put anything on the board.
 - Uploaded photos and recordings are checked by their content, and recordings play only through short-lived signed links.
 - A sign-in link never replaces the passport on a phone that didn't ask for it.
 - Stamp codes: HMAC-SHA256 per host, 30 s steps, accepted window −2/+1 steps; one stamp per visitor per host per day (Asia/Dubai); 20 claims / 10 min rate limit.
@@ -121,3 +128,4 @@ With `TRANSLATE_API_KEY` set (a Google Cloud key with the Cloud Translation API 
 - [ ] `/api/heartbeat` on the live URL returns `{"ok":true}`; Uptime Robot shows "Up".
 - [ ] Host phones: open the host home once on Wi-Fi and wait for "Ready to use without signal".
 - [ ] Host phones: clock set automatically (codes tolerate about ±60 s of drift), screen brightness up.
+- [ ] Big screen: open `/en/impact` and wait for the green "Live".

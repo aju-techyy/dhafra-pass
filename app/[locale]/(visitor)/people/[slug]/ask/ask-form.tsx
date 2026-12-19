@@ -4,8 +4,8 @@ import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { areaClass, selectClass } from "@/components/forms/field";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
@@ -152,15 +152,10 @@ export function AskForm({
           {tm(`errors.${error}`)}
         </p>
       )}
-      <Button
-        type="submit"
-        size="lg"
-        className="min-h-14 text-base"
-        disabled={sending}
-      >
+      <SubmitButton size="lg" className="min-h-14 text-base" disabled={sending}>
         <Send className="rtl:-scale-x-100" aria-hidden="true" />
         {sending ? tm("sending") : tm("send")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
