@@ -21,6 +21,8 @@ Built by team **2Stacked** for the Tatweer Hackathon, Edition 2 (Track 2: Commun
 
 **Try it without a host nearby:** `/en/try` shows the live code of one **sample** host. Open the app on a phone, or in a second tab if there is no phone, and collect a real stamp.
 
+**See how it works:** `/en/demo` is a simulation with made-up people. It plays a visitor's and a host's phone side by side (one at a time on a small screen) and never reads or saves anything in the database.
+
 **The live board:** `/en/impact` shows stamps, people met by town and category, visitors who came back, young hosts, stories heard and stamps per event, and updates by itself when a stamp is collected. It never shows who the visitor was. Stamps from sample hosts are never added to real ones: they have their own view under a "Sample data" banner.
 
 **Becoming a host:** an organiser adds the host (one at a time, or a whole CSV list at `/admin/hosts/import`), or the host (or a family member) applies at `/host/apply` and waits for approval. The organiser then pairs the host's phone with a QR shown in person (one-time, 15 minutes) or a link sent by WhatsApp (one-time, 24 hours). Hosts manage their own photo, offerings, rewards and voice stories; every new story waits until an organiser publishes it.
@@ -38,7 +40,8 @@ Next.js 16 (App Router, TypeScript strict) · Tailwind CSS v4 (design tokens in 
 Requires Node.js 22+ (developed on Node 24).
 
 ```powershell
-cd "D:\Aju\Tatweer Hackathon\dhafra-pass"
+git clone https://github.com/aju-techyy/dhafra-pass.git
+cd dhafra-pass
 npm install
 Copy-Item .env.example .env.local   # then fill in the values
 npm run dev
@@ -127,10 +130,6 @@ With `TRANSLATE_API_KEY` set (a Google Cloud key with the Cloud Translation API 
 
 `/api/heartbeat` writes one row (at most once a minute). It is pinged by `.github/workflows/keep-alive.yml` (set the repository variable `APP_URL`) and by an Uptime Robot monitor, so the free Supabase project isn't paused.
 
-## Demo-day checklist
+## Licence
 
-- [ ] Supabase → Authentication → Rate Limits: raise the **anonymous sign-ins per IP** limit (the whole audience may share one Wi-Fi IP).
-- [ ] `/api/heartbeat` on the live URL returns `{"ok":true}`; Uptime Robot shows "Up".
-- [ ] Host phones: open the host home once on Wi-Fi and wait for "Ready to use without signal".
-- [ ] Host phones: clock set automatically (codes tolerate about ±60 s of drift), screen brightness up.
-- [ ] Big screen: open `/en/impact` and wait for the green "Live".
+[MIT](LICENSE)
