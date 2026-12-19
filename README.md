@@ -62,12 +62,12 @@ A passport starts with one tap and no sign-up. To open it on another phone, the 
 
 **Both:** in Supabase → Authentication → URL Configuration, set the Site URL to the live address and add these Redirect URLs: `http://localhost:3000/api/auth/callback` and `https://<your-domain>/api/auth/callback`.
 
-**Email** (`NEXT_PUBLIC_EMAIL_LINK_ENABLED=true`): set up custom SMTP (Authentication → Emails → SMTP Settings), then point the link in two email templates at the app. This lets the link work in any browser:
+**Email** (`NEXT_PUBLIC_EMAIL_LINK_ENABLED=true`): set up custom SMTP (Authentication → Emails → SMTP Settings), then paste the two designed templates. Their pictures are served from `public/email/`, so deploy first. No other Supabase email is used.
 
-| Template             | Link                                                              |
-| -------------------- | ----------------------------------------------------------------- |
-| Change Email Address | `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email_change` |
-| Magic Link           | `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email`        |
+| Supabase template    | File                                 | Subject              |
+| -------------------- | ------------------------------------ | -------------------- |
+| Change email address | `supabase/email-templates/keep.html` | `Keep every stamp`   |
+| Magic link or OTP    | `supabase/email-templates/open.html` | `Open your passport` |
 
 **Google** (`NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`): create a Google OAuth web client with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, add its ID and secret under Authentication → Sign In / Providers → Google, and turn on **Allow manual linking**. Publishing the Google app needs a privacy policy link: use `https://<your-domain>/en/privacy`, and set `NEXT_PUBLIC_CONTACT_EMAIL` so the page shows who to write to.
 
