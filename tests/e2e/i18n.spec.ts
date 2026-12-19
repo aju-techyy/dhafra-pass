@@ -43,6 +43,21 @@ test("unknown pages show the localized 404", async ({ page }) => {
   );
 });
 
+test("privacy page is public and linked from the start page", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/\/en\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(7);
+  if (!process.env.E2E_BASE_URL) {
+    await expect(page.getByTestId("privacy-contact")).toContainText("@");
+  }
+  await page.goto("/ar/privacy");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("الخصوصية");
+});
+
 test("security headers are set", async ({ request }) => {
   const res = await request.get("/en");
   expect(res.headers()["x-frame-options"]).toBe("DENY");

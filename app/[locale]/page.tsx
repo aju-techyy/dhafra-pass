@@ -11,7 +11,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const viewer = await getViewer();
   if (viewer) redirect({ href: homeFor(viewer.role), locale });
 
-  const t = await getTranslations("home");
+  const [t, tp] = await Promise.all([
+    getTranslations("home"),
+    getTranslations("privacy"),
+  ]);
 
   return (
     <>
@@ -28,12 +31,18 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           {t("start")}
         </Link>
       </main>
-      <footer className="mx-auto w-full max-w-3xl px-4 pb-6">
+      <footer className="mx-auto flex w-full max-w-3xl gap-6 px-4 pb-6">
         <Link
           href="/admin/login"
           className="inline-flex min-h-touch items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
         >
           {t("organiser")}
+        </Link>
+        <Link
+          href="/privacy"
+          className="inline-flex min-h-touch items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+        >
+          {tp("title")}
         </Link>
       </footer>
     </>

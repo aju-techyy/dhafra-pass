@@ -4,7 +4,7 @@ import { SignOutButton } from "@/components/layout/sign-out-button";
 import { KeepPassport } from "@/components/passport/keep-passport";
 import { KeepProblem } from "@/components/passport/keep-problem";
 import { NamePrompt } from "@/components/passport/name-prompt";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { canKeepPassport } from "@/lib/auth/keep-options";
 import { getViewer } from "@/lib/auth/viewer";
 import { getMyStamps, passportStats } from "@/lib/data/visitor";
@@ -21,9 +21,10 @@ export default async function MePage({
   if (!viewer) return redirect({ href: "/start", locale });
   if (viewer.role === "host") return redirect({ href: "/host", locale });
 
-  const [t, tk, stamps] = await Promise.all([
+  const [t, tk, tp, stamps] = await Promise.all([
     getTranslations("me"),
     getTranslations("keep"),
+    getTranslations("privacy"),
     getMyStamps(viewer.userId),
   ]);
   const stats = passportStats(stamps);
@@ -81,6 +82,13 @@ export default async function MePage({
           </div>
         </section>
       )}
+
+      <Link
+        href="/privacy"
+        className="inline-flex min-h-touch items-center self-start text-sm text-muted-foreground underline-offset-4 hover:underline"
+      >
+        {tp("title")}
+      </Link>
     </div>
   );
 }

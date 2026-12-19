@@ -69,7 +69,7 @@ A passport starts with one tap and no sign-up. To open it on another phone, the 
 | Change Email Address | `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email_change` |
 | Magic Link           | `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email`        |
 
-**Google** (`NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`): create a Google OAuth web client with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, add its ID and secret under Authentication → Sign In / Providers → Google, and turn on **Allow manual linking**.
+**Google** (`NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`): create a Google OAuth web client with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, add its ID and secret under Authentication → Sign In / Providers → Google, and turn on **Allow manual linking**. Publishing the Google app needs a privacy policy link: use `https://<your-domain>/en/privacy`, and set `NEXT_PUBLIC_CONTACT_EMAIL` so the page shows who to write to.
 
 ## Scripts
 

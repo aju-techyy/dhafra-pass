@@ -314,5 +314,38 @@
       "browser": "Open the link in the same browser where you asked for it.",
       "link": "That link has expired or was already used. Ask for a new one."
     }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "updated": "Last updated {date}",
+    "store": {
+      "title": "What we store",
+      "body": "The name you choose, the stamps you collect (which host, and when), and the collections and achievements they unlock. If you keep your passport, also your email address. For hosts: their name, town, categories, bio and stories."
+    },
+    "google": {
+      "title": "If you continue with Google",
+      "body": "Google shares your email address, name and profile picture link with us. We use them only to sign you in to your passport. We can't see your password, emails, contacts or files."
+    },
+    "use": {
+      "title": "What we use it for",
+      "body": "To show your passport, unlock stories, open your passport on another phone and stop misuse of stamps. We don't show ads, and we don't sell your data or share it with advertisers."
+    },
+    "see": {
+      "title": "Who can see it",
+      "body": "Hosts whose stamp you collect can see your name and when you met. Organisers who run the pass can see it too. Other visitors can't see your passport."
+    },
+    "where": {
+      "title": "Where it's kept",
+      "body": "In a Supabase database in Mumbai, India, and on Vercel, which runs the website. Both keep short technical logs, such as IP addresses, to run the service securely."
+    },
+    "phone": {
+      "title": "On your phone",
+      "body": "One sign-in cookie keeps your passport open. Pages and scans are saved on your phone so they work without signal. We don't use tracking cookies. The camera is used only to read stamp codes; no pictures are saved or sent."
+    },
+    "delete": {
+      "title": "Delete your data",
+      "body": "We keep your passport until you ask us to delete it. Write to us and we'll delete your passport, its stamps and your email address."
+    },
+    "contact": "Questions or deletion requests:"
   }
 }
